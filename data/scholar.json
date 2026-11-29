@@ -1,10 +1,10 @@
 {
-  "citations": 741,
+  "citations": 744,
   "hIndex": 17,
   "i10Index": 20,
   "scholarId": "CyVQHYEAAAAJ",
   "profileUrl": "https://scholar.google.com/citations?user=CyVQHYEAAAAJ&hl=en",
-  "updated": "2026-11-27",
+  "updated": "2026-11-29",
   "papers": [
     {
       "title": "Approximation algorithms for vehicle routing problems: A survey",
@@ -32,9 +32,9 @@
     },
     {
       "title": "Quantum Fusion Learning for 6G Networks with Kolmogorov-Arnold Networks",
-      "citations": 0,
+      "citations": 1,
       "year": 2026,
-      "url": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=CyVQHYEAAAAJ&citation_for_view=CyVQHYEAAAAJ:O3NaXMp0MMsC"
+      "url": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=5611827180140707810"
     },
     {
       "title": "Quantum-Accelerated Electric Vehicle Charging Scheduling with Graph Coloring",
@@ -122,9 +122,9 @@
     },
     {
       "title": "Quantum Intelligence Meets BD-RIS-Enabled AmBC: Challenges, Opportunities, and Practical Insights",
-      "citations": 0,
+      "citations": 1,
       "year": 2025,
-      "url": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=CyVQHYEAAAAJ&citation_for_view=CyVQHYEAAAAJ:isC4tDSrTZIC"
+      "url": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=18428628212603793909"
     },
     {
       "title": "Quantum machine learning: Towards hybrid quantum-classical vision models",
@@ -164,7 +164,7 @@
     },
     {
       "title": "Deep quantum-transformer networks for multimodal beam prediction in ISAC systems",
-      "citations": 73,
+      "citations": 74,
       "year": 2024,
       "url": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=382919852487303932"
     },
