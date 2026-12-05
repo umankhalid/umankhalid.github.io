@@ -1,10 +1,10 @@
 {
-  "citations": 746,
+  "citations": 751,
   "hIndex": 17,
   "i10Index": 20,
   "scholarId": "CyVQHYEAAAAJ",
   "profileUrl": "https://scholar.google.com/citations?user=CyVQHYEAAAAJ&hl=en",
-  "updated": "2026-12-04",
+  "updated": "2026-12-05",
   "papers": [
     {
       "title": "Approximation algorithms for vehicle routing problems: A survey",
@@ -86,7 +86,7 @@
     },
     {
       "title": "GenSC-6G: a prototype testbed for integrated generative AI, quantum, and semantic communication",
-      "citations": 14,
+      "citations": 15,
       "year": 2025,
       "url": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=17954166618698853175"
     },
@@ -104,7 +104,7 @@
     },
     {
       "title": "Noise-Robust Distributed Quantum Sensing: A Variational Quantum Approach",
-      "citations": 1,
+      "citations": 2,
       "year": 2025,
       "url": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=8630023377410778823"
     },
@@ -164,7 +164,7 @@
     },
     {
       "title": "Deep quantum-transformer networks for multimodal beam prediction in ISAC systems",
-      "citations": 74,
+      "citations": 75,
       "year": 2024,
       "url": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=382919852487303932"
     },
@@ -200,7 +200,7 @@
     },
     {
       "title": "Entanglement detection with artificial neural networks",
-      "citations": 62,
+      "citations": 63,
       "year": 2023,
       "url": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=3326951486057277945"
     },
@@ -224,7 +224,7 @@
     },
     {
       "title": "Quantum semantic communications for metaverse: Principles and challenges",
-      "citations": 88,
+      "citations": 89,
       "year": 2023,
       "url": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=3045837014817825038"
     },
