@@ -1,10 +1,10 @@
 {
-  "citations": 729,
+  "citations": 751,
   "hIndex": 17,
   "i10Index": 20,
   "scholarId": "CyVQHYEAAAAJ",
   "profileUrl": "https://scholar.google.com/citations?user=CyVQHYEAAAAJ&hl=en",
-  "updated": "2026-11-16",
+  "updated": "2026-12-05",
   "papers": [
     {
       "title": "Approximation algorithms for vehicle routing problems: A survey",
@@ -32,9 +32,9 @@
     },
     {
       "title": "Quantum Fusion Learning for 6G Networks with Kolmogorov-Arnold Networks",
-      "citations": 0,
+      "citations": 1,
       "year": 2026,
-      "url": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=CyVQHYEAAAAJ&citation_for_view=CyVQHYEAAAAJ:O3NaXMp0MMsC"
+      "url": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=5611827180140707810"
     },
     {
       "title": "Quantum-Accelerated Electric Vehicle Charging Scheduling with Graph Coloring",
@@ -74,7 +74,7 @@
     },
     {
       "title": "Controlled quantum semantic communication for industrial CPS networks",
-      "citations": 20,
+      "citations": 21,
       "year": 2025,
       "url": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=17304432721047223311"
     },
@@ -86,7 +86,7 @@
     },
     {
       "title": "GenSC-6G: a prototype testbed for integrated generative AI, quantum, and semantic communication",
-      "citations": 13,
+      "citations": 15,
       "year": 2025,
       "url": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=17954166618698853175"
     },
@@ -104,13 +104,13 @@
     },
     {
       "title": "Noise-Robust Distributed Quantum Sensing: A Variational Quantum Approach",
-      "citations": 1,
+      "citations": 2,
       "year": 2025,
       "url": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=8630023377410778823"
     },
     {
       "title": "Quantum computing for intelligent transportation systems: VQE-based traffic routing and EV charging scheduling",
-      "citations": 6,
+      "citations": 8,
       "year": 2025,
       "url": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=6624657522613986046"
     },
@@ -122,9 +122,9 @@
     },
     {
       "title": "Quantum Intelligence Meets BD-RIS-Enabled AmBC: Challenges, Opportunities, and Practical Insights",
-      "citations": 0,
+      "citations": 1,
       "year": 2025,
-      "url": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=CyVQHYEAAAAJ&citation_for_view=CyVQHYEAAAAJ:isC4tDSrTZIC"
+      "url": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=18428628212603793909"
     },
     {
       "title": "Quantum machine learning: Towards hybrid quantum-classical vision models",
@@ -164,19 +164,19 @@
     },
     {
       "title": "Deep quantum-transformer networks for multimodal beam prediction in ISAC systems",
-      "citations": 69,
+      "citations": 75,
       "year": 2024,
       "url": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=382919852487303932"
     },
     {
       "title": "Integrated satellite-ground variational quantum sensing networks",
-      "citations": 18,
+      "citations": 20,
       "year": 2024,
       "url": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=320613285369309683"
     },
     {
       "title": "Integrating sustainable big AI: Quantum anonymous semantic broadcast",
-      "citations": 36,
+      "citations": 37,
       "year": 2024,
       "url": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=16137405951841495887"
     },
@@ -194,13 +194,13 @@
     },
     {
       "title": "Variational anonymous quantum sensing",
-      "citations": 19,
+      "citations": 21,
       "year": 2024,
       "url": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=7638402869441597943"
     },
     {
       "title": "Entanglement detection with artificial neural networks",
-      "citations": 62,
+      "citations": 63,
       "year": 2023,
       "url": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=3326951486057277945"
     },
@@ -224,7 +224,7 @@
     },
     {
       "title": "Quantum semantic communications for metaverse: Principles and challenges",
-      "citations": 88,
+      "citations": 89,
       "year": 2023,
       "url": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=3045837014817825038"
     },
@@ -254,7 +254,7 @@
     },
     {
       "title": "Quantum anonymous private information retrieval for distributed networks",
-      "citations": 35,
+      "citations": 36,
       "year": 2022,
       "url": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=2950549674563273482"
     },
