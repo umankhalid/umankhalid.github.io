@@ -21,7 +21,7 @@
       name="application-name"
       content="Uman Khalid Academic Website"
     />
-    <meta name="theme-color" content="#101a3a" />
+    <meta name="theme-color" content="#f2f4f6" />
     <meta name="format-detection" content="telephone=no" />
 
     <!-- Favicons / bookmark icons -->
@@ -97,6 +97,19 @@
       referrerpolicy="no-referrer"
     ></script>
 
+    <!-- Apply the saved theme before first paint, so there is no flash -->
+    <script>
+      (function () {
+        try {
+          var dark = localStorage.getItem("preferred-theme") === "dark";
+          document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+          if (dark) {
+            document.querySelector('meta[name="theme-color"]').setAttribute("content", "#0d1830");
+          }
+        } catch (e) {}
+      })();
+    </script>
+
     <!-- Custom Styles -->
     <link rel="stylesheet" href="assets/css/styles.css" />
 
@@ -158,8 +171,6 @@
         <a href="llms.txt">plain-text summary</a>.
       </p>
     </noscript>
-    <div class="grid-background"></div>
-
     <!-- Full Width Header Navigation -->
     <div class="header-wrapper">
       <div class="header">
@@ -774,7 +785,7 @@
           </div>
         </div>
 
-        <div class="project-timeline" id="projects-container">
+        <div class="project-plates" id="projects-container">
           <!-- Projects will be dynamically loaded here -->
         </div>
       </div>
@@ -820,25 +831,39 @@
                 />
               </div>
               <div class="exp-details">
-                <h3>Ph.D. in Electronics and Information Convergence Engineering</h3>
-                <a
-                  href="https://www.khu.ac.kr"
-                  class="company-name"
-                  target="_blank"
-                  rel="noopener"
-                  >Kyung Hee University, Yongin-si, Korea</a
-                >
-                <p class="exp-duration">September 2016 - February 2023</p>
-                <p><strong>Advisor: </strong>Professor Hyundong Shin</p>
-                <p>
-                  <strong>Dissertation: </strong>Quantum Property Learning for
-                  Quantum Sensing Networks
-                </p>
-                <p>
-                  <strong>Scholarships: </strong>BrainKorea21 Plus Doctoral
-                  Research Scholarship and Kyung Hee University Graduate Student
-                  Scholarship (2016–2022)
-                </p>
+                <h3>
+                  <a
+                    href="https://www.khu.ac.kr"
+                    class="company-name"
+                    target="_blank"
+                    rel="noopener"
+                    >Kyung Hee University</a
+                  >
+                </h3>
+                <p class="exp-location">Yongin-si, Korea</p>
+                <div class="role-timeline">
+                  <div class="role-entry">
+                    <p class="role-date">September 2016 - February 2023</p>
+                    <div class="role-body">
+                      <h4 class="role-title">
+                        Ph.D. in Electronics and Information Convergence
+                        Engineering
+                      </h4>
+                      <dl class="role-facts">
+                        <dt>Advisor</dt>
+                        <dd>Professor Hyundong Shin</dd>
+                        <dt>Dissertation</dt>
+                        <dd>Quantum Property Learning for Quantum Sensing Networks</dd>
+                        <dt>Scholarships</dt>
+                        <dd>
+                          BrainKorea21 Plus Doctoral Research Scholarship and
+                          Kyung Hee University Graduate Student Scholarship
+                          (2016–2022)
+                        </dd>
+                      </dl>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -852,25 +877,33 @@
                 />
               </div>
               <div class="exp-details">
-                <h3>Bachelor of Electronics Engineering</h3>
-                <a
-                  href="https://giki.edu.pk"
-                  class="company-name"
-                  target="_blank"
-                  rel="noopener"
-                  >Ghulam Ishaq Khan Institute of Engineering and Technology,
-                  Pakistan</a
-                >
-                <p class="exp-duration">September 2011 - August 2015</p>
-                <p><strong>Advisor: </strong>Professor Faisal Khan</p>
-                <p>
-                  <strong>Thesis: </strong>Cleaning Entresol Autonomous Robot
-                  (CLEAR)
-                </p>
-                <p>
-                  <strong>Award: </strong>Gold Medal in Final Year Project,
-                  Spring 2015
-                </p>
+                <h3>
+                  <a
+                    href="https://giki.edu.pk"
+                    class="company-name"
+                    target="_blank"
+                    rel="noopener"
+                    >Ghulam Ishaq Khan Institute of Engineering and
+                    Technology</a
+                  >
+                </h3>
+                <p class="exp-location">Pakistan</p>
+                <div class="role-timeline">
+                  <div class="role-entry">
+                    <p class="role-date">September 2011 - August 2015</p>
+                    <div class="role-body">
+                      <h4 class="role-title">Bachelor of Electronics Engineering</h4>
+                      <dl class="role-facts">
+                        <dt>Advisor</dt>
+                        <dd>Professor Faisal Khan</dd>
+                        <dt>Thesis</dt>
+                        <dd>Cleaning Entresol Autonomous Robot (CLEAR)</dd>
+                        <dt>Award</dt>
+                        <dd>Gold Medal in Final Year Project, Spring 2015</dd>
+                      </dl>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -1222,6 +1255,127 @@
     <!-- Site Footer -->
     <footer class="site-footer">
       <div class="footer-inner">
+        <!-- Profile links: a row here, a floating toolbar on the right edge
+             of wide screens (see .social-floating in styles.css) -->
+        <div class="social-floating">
+          <a
+            href="https://scholar.google.com/citations?user=CyVQHYEAAAAJ&amp;hl=en"
+            class="social-icon scholar"
+            target="_blank"
+            title="Google Scholar"
+            aria-label="Google Scholar profile"
+            rel="noopener me"
+          >
+            <i class="ai ai-google-scholar"></i>
+          </a>
+          <a
+            href="https://orcid.org/0000-0002-9089-1139"
+            class="social-icon orcid"
+            target="_blank"
+            title="ORCID"
+            aria-label="ORCID profile"
+            rel="noopener me"
+          >
+            <i class="fab fa-orcid"></i>
+          </a>
+          <a
+            href="https://www.researchgate.net/profile/Uman-Khalid-3"
+            class="social-icon researchgate"
+            target="_blank"
+            title="ResearchGate"
+            aria-label="ResearchGate profile"
+            rel="noopener me"
+          >
+            <i class="ai ai-researchgate"></i>
+          </a>
+          <a
+            href="https://www.linkedin.com/in/uman-khalid-552b70b4/"
+            class="social-icon linkedin"
+            target="_blank"
+            title="LinkedIn"
+            aria-label="LinkedIn profile"
+            rel="noopener me"
+          >
+            <i class="fab fa-linkedin-in"></i>
+          </a>
+          <a
+            href="https://cqilab.khu.ac.kr/people/"
+            class="social-icon lab"
+            target="_blank"
+            title="Communications and Quantum Information Laboratory"
+            aria-label="Communications and Quantum Information Laboratory, people page"
+            rel="noopener"
+          >
+            <i class="fas fa-atom"></i>
+          </a>
+          <a
+            href="mailto:umankhalid@khu.ac.kr"
+            class="social-icon email"
+            title="Email"
+            aria-label="Email Uman Khalid"
+          >
+            <i class="fas fa-envelope"></i>
+          </a>
+          <a
+            href="https://github.com/umankhalid"
+            class="social-icon github"
+            target="_blank"
+            title="GitHub"
+            aria-label="GitHub profile"
+            rel="noopener me"
+          >
+            <i class="fab fa-github"></i>
+          </a>
+          <div class="flag-counter-wrap">
+            <a
+              href="http://s05.flagcounter.com/more/GTc"
+              class="social-icon flagcounter"
+              target="_blank"
+              title="Visitor Flag Counter"
+              aria-label="Visitor flag counter"
+              aria-haspopup="dialog"
+              aria-expanded="false"
+              aria-controls="flagCounterPopover"
+              rel="noopener"
+              data-flag-counter-toggle
+            >
+              <i class="fas fa-flag"></i>
+            </a>
+            <!-- Small non-blocking popover beside the icon. The image loads with the
+                 page even while hidden, so visits keep being counted. -->
+            <div
+              id="flagCounterPopover"
+              class="flag-counter-popover"
+              role="dialog"
+              aria-label="Visitors"
+              hidden
+            >
+              <button
+                type="button"
+                class="flag-counter-popover__close"
+                aria-label="Close visitors popup"
+                data-flag-counter-close
+              >
+                &times;
+              </button>
+              <div class="flag-counter-frame">
+                <img
+                  src="https://s05.flagcounter.com/count2/GTc/bg_FFFFFF/txt_000000/border_CCCCCC/columns_6/maxflags_20/viewers_0/labels_1/pageviews_0/flags_0/percent_0/"
+                  alt="Flag Counter: visitors by country"
+                />
+              </div>
+              <a
+                href="http://s05.flagcounter.com/more/GTc"
+                class="flag-counter-more"
+                target="_blank"
+                rel="noopener"
+              >
+                <i class="fas fa-external-link-alt" aria-hidden="true"></i> View full
+                statistics
+              </a>
+            </div>
+          </div>
+        </div>
         <div class="footer-bottom">
           <p class="footer-copyright">
             &copy; 2026 Uman Khalid. All rights reserved.
@@ -1232,127 +1386,6 @@
         </div>
       </div>
     </footer>
-
-    <!-- Social Media Floating Icons -->
-    <div class="social-floating">
-      <a
-        href="https://scholar.google.com/citations?user=CyVQHYEAAAAJ&amp;hl=en"
-        class="social-icon scholar"
-        target="_blank"
-        title="Google Scholar"
-        aria-label="Google Scholar profile"
-        rel="noopener me"
-      >
-        <i class="ai ai-google-scholar"></i>
-      </a>
-      <a
-        href="https://orcid.org/0000-0002-9089-1139"
-        class="social-icon orcid"
-        target="_blank"
-        title="ORCID"
-        aria-label="ORCID profile"
-        rel="noopener me"
-      >
-        <i class="fab fa-orcid"></i>
-      </a>
-      <a
-        href="https://www.researchgate.net/profile/Uman-Khalid-3"
-        class="social-icon researchgate"
-        target="_blank"
-        title="ResearchGate"
-        aria-label="ResearchGate profile"
-        rel="noopener me"
-      >
-        <i class="ai ai-researchgate"></i>
-      </a>
-      <a
-        href="https://www.linkedin.com/in/uman-khalid-552b70b4/"
-        class="social-icon linkedin"
-        target="_blank"
-        title="LinkedIn"
-        aria-label="LinkedIn profile"
-        rel="noopener me"
-      >
-        <i class="fab fa-linkedin-in"></i>
-      </a>
-      <a
-        href="https://cqilab.khu.ac.kr/people/"
-        class="social-icon lab"
-        target="_blank"
-        title="Communications and Quantum Information Laboratory"
-        aria-label="Communications and Quantum Information Laboratory, people page"
-        rel="noopener"
-      >
-        <i class="fas fa-atom"></i>
-      </a>
-      <a
-        href="mailto:umankhalid@khu.ac.kr"
-        class="social-icon email"
-        title="Email"
-        aria-label="Email Uman Khalid"
-      >
-        <i class="fas fa-envelope"></i>
-      </a>
-      <a
-        href="https://github.com/umankhalid"
-        class="social-icon github"
-        target="_blank"
-        title="GitHub"
-        aria-label="GitHub profile"
-        rel="noopener me"
-      >
-        <i class="fab fa-github"></i>
-      </a>
-      <div class="flag-counter-wrap">
-        <a
-          href="http://s05.flagcounter.com/more/GTc"
-          class="social-icon flagcounter"
-          target="_blank"
-          title="Visitor Flag Counter"
-          aria-label="Visitor flag counter"
-          aria-haspopup="dialog"
-          aria-expanded="false"
-          aria-controls="flagCounterPopover"
-          rel="noopener"
-          data-flag-counter-toggle
-        >
-          <i class="fas fa-flag"></i>
-        </a>
-        <!-- Small non-blocking popover beside the icon. The image loads with the
-             page even while hidden, so visits keep being counted. -->
-        <div
-          id="flagCounterPopover"
-          class="flag-counter-popover"
-          role="dialog"
-          aria-label="Visitors"
-          hidden
-        >
-          <button
-            type="button"
-            class="flag-counter-popover__close"
-            aria-label="Close visitors popup"
-            data-flag-counter-close
-          >
-            &times;
-          </button>
-          <div class="flag-counter-frame">
-            <img
-              src="https://s05.flagcounter.com/count2/GTc/bg_FFFFFF/txt_000000/border_CCCCCC/columns_6/maxflags_20/viewers_0/labels_1/pageviews_0/flags_0/percent_0/"
-              alt="Flag Counter: visitors by country"
-            />
-          </div>
-          <a
-            href="http://s05.flagcounter.com/more/GTc"
-            class="flag-counter-more"
-            target="_blank"
-            rel="noopener"
-          >
-            <i class="fas fa-external-link-alt" aria-hidden="true"></i> View full
-            statistics
-          </a>
-        </div>
-      </div>
-    </div>
 
     <!-- Project Modal -->
     <div id="projectModal" class="modal">

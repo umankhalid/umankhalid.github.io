@@ -81,17 +81,18 @@ and a matching `SCENES` entry.
 
 ### Page background
 
-The background is drawn by `initializeGridBackground()` in `script.js` over the
-colour washes of `.grid-background` in `styles.css`: interference fringes and a
-lattice of linked qubits. It is completely still. `CELL` and `FRINGE` at the
-top of that function set the lattice pitch and ring spacing; the alpha values
-in `draw()` set how present the pattern is.
+The background is pure CSS, in section 2 of `styles.css`: `body::before` draws
+faint contour rings (a `repeating-radial-gradient`, masked to fade out) and
+`body::after` adds two soft colour washes. It is completely still. The colours
+come from the `--bg-line`, `--bg-wash` and `--bg-wash-warm` tokens at the top of
+the file, which also hold the light ("white print") and dark ("blueprint")
+themes.
 
 ### Profile photo
 
 The portrait is `assets/images/profile/umankhalid_profile.jpg`. To change it,
 replace that file (or point the `src` of `#profileMain` in `index.html` at a
-new one). The crop is set by `.profile-image.main` in `styles.css`.
+new one). The crop is set by `.profile-image` in `styles.css`.
 
 ### Profile links
 

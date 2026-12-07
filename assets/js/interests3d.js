@@ -56,9 +56,11 @@ function readPalette() {
     const text = getComputedStyle(document.documentElement);
     const token = (name, fallback) => new THREE.Color((text.getPropertyValue(name) || '').trim() || fallback);
     pal.dark = dark;
-    pal.indigo = new THREE.Color(dark ? '#7f9bff' : '#2c45ad');
-    pal.gold = new THREE.Color(dark ? '#f2c063' : '#d39a2c');
-    pal.teal = new THREE.Color(dark ? '#58d8ca' : '#109a93');
+    // The three hues of the colour key are the site's category tokens
+    // (--c0 cobalt, --c1 ochre, --c2 green), so the legend and the models match.
+    pal.indigo = token('--c0', dark ? '#8fb4ff' : '#2148c0');
+    pal.gold = token('--c1', dark ? '#e9a45c' : '#b8661a');
+    pal.teal = token('--c2', dark ? '#63cdb0' : '#1f8a70');
     pal.steel = new THREE.Color(dark ? '#9aa6c2' : '#69748c');
     pal.deep = new THREE.Color(dark ? '#16224a' : '#1b2a5c');
     pal.ink = token('--text-primary', '#121a2b');

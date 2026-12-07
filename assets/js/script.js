@@ -46,12 +46,22 @@ function toggleTheme() {
 
     document.documentElement.setAttribute('data-theme', newTheme);
     updateThemeToggle(newTheme);
+    updateThemeColorMeta(newTheme);
     updateHeaderThemeStyle();
 
     // Save theme preference
     localStorage.setItem('preferred-theme', newTheme);
 
     console.log(`🎨 Theme switched to: ${newTheme}`);
+}
+
+/**
+ * Keep the browser UI colour (mobile address bar) in step with the page:
+ * drafting paper in the light theme, blueprint navy in the dark one.
+ */
+function updateThemeColorMeta(theme) {
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', theme === 'dark' ? '#0d1830' : '#f2f4f6');
 }
 
 /**
@@ -64,10 +74,11 @@ function initializeTheme() {
     // Always default to light mode unless user has explicitly saved a preference
     const theme = savedTheme || 'light';
 
-    // Apply theme with smooth transition
-    document.documentElement.style.transition = 'background-color 0.3s ease, color 0.3s ease';
+    // The inline script in <head> has already applied it before first paint;
+    // this keeps the toggle and the browser UI colour in step.
     document.documentElement.setAttribute('data-theme', theme);
     updateThemeToggle(theme);
+    updateThemeColorMeta(theme);
     updateHeaderThemeStyle();
 
     // Listen for system theme changes
@@ -76,6 +87,7 @@ function initializeTheme() {
             const newTheme = e.matches ? 'dark' : 'light';
             document.documentElement.setAttribute('data-theme', newTheme);
             updateThemeToggle(newTheme);
+            updateThemeColorMeta(newTheme);
             updateHeaderThemeStyle();
         }
     });
@@ -448,7 +460,7 @@ function toggleAllNewsCards(toggleAllBtn) {
     toggleAllBtn.setAttribute('aria-expanded', String(expand));
     toggleAllBtn.innerHTML = expand
         ? '<i class="fas fa-chevron-up"></i> Collapse all'
-        : '<i class="fas fa-chevron-down"></i> Show all';
+        : '<i class="fas fa-chevron-down"></i> Expand all';
 }
 
 /**
@@ -516,25 +528,32 @@ function renderHighlights() {
         return;
     }
 
-    container.innerHTML = items.map(item => {
+    // The newest item is the tall lead card; the others are horizontal cards.
+    container.innerHTML = items.map((item, index) => {
         const typeClass = newsTypeClass(item.type);
         const software = item.softwareId ? getSoftwareInfo(item.softwareId) : { detail: '', image: null, alt: '' };
 
-        const detail = item.summary || item.details || software.detail || '';
+        // The lead card has room for the full story; the others take the summary.
+        const detail = index === 0
+            ? (item.details || item.summary || software.detail || '')
+            : (item.summary || item.details || software.detail || '');
         const firstImage = Array.isArray(item.images) && item.images[0];
         const imgSrc = (firstImage && firstImage.src) || software.image || '';
         const imgAlt = (firstImage && firstImage.alt) || software.alt || item.title || '';
 
         const { attrs, cta } = resolveHighlightLink(item);
 
+        // Without a picture the card keeps its frame: a well with the item's icon.
         const image = imgSrc
             ? `<span class="highlight-thumb">
                 <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(imgAlt)}" loading="lazy">
                </span>`
-            : '';
+            : `<span class="highlight-thumb placeholder" aria-hidden="true">
+                <i class="${escapeHtml(item.icon || 'fas fa-newspaper')}"></i>
+               </span>`;
 
         return `
-            <${attrs ? 'a' : 'div'} class="highlight-card news-type-${typeClass}" ${attrs}>
+            <${attrs ? 'a' : 'div'} class="highlight-card${index === 0 ? ' is-lead' : ''} news-type-${typeClass}" ${attrs}>
                 ${image}
                 <span class="highlight-body">
                     <span class="highlight-type">
@@ -571,78 +590,39 @@ function openAwardCertificate(awardId) {
     if (!award) return;
     
     content.innerHTML = `
-        <h2 style="color: var(--text-primary); margin-bottom: 20px; text-align: center;">
-            <i class="fas fa-medal" style="color: #f39c12; margin-right: 10px;"></i>
-            ${award.title}
-        </h2>
-        
-        <div style="text-align: center; margin: 30px 0;">
-            <div class="award-certificate-image-frame" style="position: relative; display: inline-block;">
-                <img src="${award.image}" alt="${award.title}" class="modal-award-image"
-                     data-image-zoom-src="${award.image}" data-image-zoom-alt="${award.title}"
-                     data-fallback-icon="fas fa-scroll">
-                <div style="position: absolute; bottom: -10px; right: -10px; 
-                           background: var(--secondary-color); color: white; border-radius: 50%; 
-                           width: 40px; height: 40px; display: flex; align-items: center; 
-                           justify-content: center; box-shadow: 0 4px 12px rgba(var(--secondary-color-rgb),0.4);">
-                    <i class="fas fa-search-plus"></i>
-                </div>
-            </div>
-            <p style="font-size: 0.9em; color: var(--text-muted); margin-top: 15px; font-style: italic;">
-                <i class="fas fa-mouse-pointer"></i> Click image to view full size
-            </p>
-        </div>
-        
-        <div style="background: var(--bg-tertiary); 
-                    padding: 25px; border-radius: var(--radius-md); margin: 25px 0; 
-                    border: 1px solid var(--border-color);">
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); 
-                        gap: 15px; margin-bottom: 15px;">
-                <div>
-                    <strong style="color: var(--text-primary);">Issued by:</strong><br>
-                    <span style="color: var(--text-secondary);">${award.issuer}</span>
-                </div>
-                <div>
-                    <strong style="color: var(--text-primary);">Event:</strong><br>
-                    <span style="color: var(--text-secondary);">${award.event}</span>
-                </div>
-                <div>
-                    <strong style="color: var(--text-primary);">Years:</strong><br>
-                    <span style="color: var(--text-secondary);">${award.years.join(', ')}</span>
-                </div>
-            </div>
-            <div>
-                <strong style="color: var(--text-primary);">Description:</strong><br>
-                <p style="margin: 10px 0 0 0; color: var(--text-secondary); line-height: 1.6;">${award.description}</p>
-            </div>
-        </div>
-        
+        <span class="eyebrow modal-eyebrow">Award</span>
+        <h2 class="modal-title">${award.title}</h2>
+
+        <figure class="modal-figure">
+            <img src="${award.image}" alt="${award.title}" class="modal-award-image"
+                 data-image-zoom-src="${award.image}" data-image-zoom-alt="${award.title}"
+                 data-fallback-icon="fas fa-scroll">
+            <figcaption>Click the image to view it full size</figcaption>
+        </figure>
+
+        <dl class="modal-facts">
+            <div><dt>Issued by</dt><dd>${award.issuer}</dd></div>
+            <div><dt>Event</dt><dd>${award.event}</dd></div>
+            <div><dt>Years</dt><dd>${award.years.join(', ')}</dd></div>
+        </dl>
+
+        <section class="modal-section">
+            <h3>Description</h3>
+            <p>${award.description}</p>
+        </section>
+
         ${award.details ? `
-            <div style="margin: 25px 0;">
-                <h4 style="color: var(--text-primary); margin-bottom: 15px; font-size: 1.2em;">
-                    <i class="fas fa-star"></i> Achievement Highlights
-                </h4>
-                <ul style="list-style: none; padding: 0;">
-                    ${award.details.map(detail => `
-                        <li style="margin-bottom: 12px; padding: 12px 15px; 
-                                   background: var(--bg-tertiary); 
-                                   border-left: 4px solid var(--secondary-color); border-radius: var(--radius-xs);">
-                            <i class="fas fa-check-circle" style="color: var(--success-color); margin-right: 10px;"></i>
-                            ${detail}
-                        </li>
-                    `).join('')}
+            <section class="modal-section">
+                <h3>Achievement Highlights</h3>
+                <ul class="modal-list">
+                    ${award.details.map(detail => `<li>${detail}</li>`).join('')}
                 </ul>
-            </div>
+            </section>
         ` : ''}
-        
-        <div style="text-align: center; margin-top: 30px; padding: 20px; 
-                    background: var(--bg-tertiary); border-radius: var(--radius-md); 
-                    border: 1px solid var(--success-color);">
-            <i class="fas fa-shield-alt" style="color: var(--success-color); font-size: 1.5em; margin-bottom: 10px;"></i>
-            <p style="margin: 0; color: var(--success-color); font-weight: 600;">
-                ${award.verification}
-            </p>
-        </div>
+
+        ${award.verification ? `
+            <div class="modal-callout"><p>${award.verification}</p></div>
+        ` : ''}
     `;
     attachImageFallbacks(content);
     
@@ -1304,8 +1284,6 @@ function showTab(tabName) {
         // Use requestAnimationFrame for smooth rendering
         requestAnimationFrame(() => {
             selectedTab.classList.add('active');
-            // Trigger animations for elements in the tab
-            animateTabContent(selectedTab);
         });
     }
     
@@ -1358,33 +1336,6 @@ function showTab(tabName) {
 }
 
 /**
- * Animate content elements when tab is shown using Intersection Observer
- * @param {HTMLElement} tabElement - The tab element to animate
- */
-function animateTabContent(tabElement) {
-    const animatableElements = tabElement.querySelectorAll('.publication-item, .project-card, .experience-item, .certificate-card, .skill-category, .research-card, .award-item, .activity-item, .seminar-item, .news-bullet-item, .news-card, .highlight-card');
-    
-    // Use Intersection Observer for better performance
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach((entry, index) => {
-            if (entry.isIntersecting) {
-                const el = entry.target;
-                el.style.transition = `opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1) ${index * 0.05}s, transform 0.5s cubic-bezier(0.4, 0, 0.2, 1) ${index * 0.05}s`;
-                el.style.opacity = '1';
-                el.style.transform = 'translateY(0) scale(1)';
-                observer.unobserve(el);
-            }
-        });
-    }, { threshold: CONFIG.observerThreshold, rootMargin: '0px 0px -50px 0px' });
-    
-    animatableElements.forEach((el, index) => {
-        el.style.opacity = '0';
-        el.style.transform = 'translateY(30px) scale(0.98)';
-        observer.observe(el);
-    });
-}
-
-/**
  * Initialize tab from URL hash on page load
  */
 function initializeTabFromHash() {
@@ -1423,9 +1374,7 @@ function loadTabContent(tabName) {
             break;
         case 'contact':
             initializeMap();
-            initializeContactAnimations();
-            initializeActionButtons();
-            
+
             // Wire the copy buttons on the contact cards and address panel
             initializeCopyButtons();
             break;
@@ -1489,8 +1438,8 @@ function loadSkillsContent() {
     
     if (Object.keys(skillsData).length === 0) {
         skillsContainer.innerHTML = `
-            <div style="text-align: center; padding: 40px; color: #6c757d;">
-                <i class="fas fa-exclamation-triangle" style="font-size: 3em; margin-bottom: 20px;"></i>
+            <div class="empty-state">
+                <i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
                 <h3>Skills data not available</h3>
                 <p>Please ensure skills.json file is present in the data folder.</p>
             </div>
@@ -1498,28 +1447,24 @@ function loadSkillsContent() {
         return;
     }
     
+    // One row per skill: logo and name on the left, the 4-segment meter on the
+    // right (its aria-label names the level), the description underneath.
     const skillsHTML = Object.entries(skillsData).map(([key, category]) => `
         <div class="skill-category">
-            <h3><i class="${category.icon}"></i> ${category.title}</h3>
+            <h3><i class="${category.icon}" aria-hidden="true"></i> ${category.title}</h3>
             <div class="skills-grid">
-                ${category.skills.map(skill => {
-                    const step = skillLevelStep(skill.level);
-                    // Normalise casing so "basic" and "Basic" render the same.
-                    const levelLabel = step ? SKILL_LEVELS[step - 1] : skill.level;
-                    return `
+                ${category.skills.map(skill => `
                     <div class="skill-item">
                         <div class="skill-header">
                             <span class="skill-name">
                                 ${renderSkillIcon(skill)}
                                 <span>${skill.name}</span>
                             </span>
-                            <span class="skill-level">${escapeHtml(levelLabel || '')}</span>
+                            ${renderSkillMeter(skill)}
                         </div>
-                        ${renderSkillMeter(skill)}
                         ${skill.description ? `<div class="skill-description">${skill.description}</div>` : ''}
                     </div>
-                `;
-                }).join('')}
+                `).join('')}
             </div>
         </div>
     `).join('');
@@ -1548,39 +1493,86 @@ function loadPublicationStats() {
     const cumulativeIF = (publicationsData.journals || [])
         .reduce((sum, pub) => sum + (Number(pub.impactFactor) || 0), 0);
     
-    // Update main stats display
+    // Stats strip: count tiles on the left, publications per year on the right
     statsContainer.innerHTML = `
-        <h3>Publication Overview</h3>
-        <div class="stats-grid">
-            <div class="stat-item">
-                <span class="stat-number">${totalCount}</span>
-                <span class="stat-label">Total Publications</span>
+        <h3 class="eyebrow pub-stats-title">Publication Overview</h3>
+        <div class="pub-stats-strip">
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <span class="stat-number">${totalCount}</span>
+                    <span class="stat-label">Total Publications</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">${journalCount}</span>
+                    <span class="stat-label">Journal Articles</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">${conferenceCount}</span>
+                    <span class="stat-label">International Conferences</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">${koreanCount}</span>
+                    <span class="stat-label">Korean Conferences</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">${reportCount}</span>
+                    <span class="stat-label">Book Chapters &amp; Patents</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">${cumulativeIF.toFixed(1)}</span>
+                    <span class="stat-label">Cumulative Impact Factor</span>
+                </div>
             </div>
-            <div class="stat-item">
-                <span class="stat-number">${journalCount}</span>
-                <span class="stat-label">Journal Articles</span>
-            </div>
-            <div class="stat-item">
-                <span class="stat-number">${conferenceCount}</span>
-                <span class="stat-label">International Conferences</span>
-            </div>
-            <div class="stat-item">
-                <span class="stat-number">${koreanCount}</span>
-                <span class="stat-label">Korean Conferences</span>
-            </div>
-            <div class="stat-item">
-                <span class="stat-number">${reportCount}</span>
-                <span class="stat-label">Book Chapters &amp; Patents</span>
-            </div>
-        </div>
-        <div class="stat-item stat-item-wide">
-            <span class="stat-number">${cumulativeIF.toFixed(1)}</span>
-            <span class="stat-label">Cumulative Impact Factor</span>
+            ${renderPublicationYearChart()}
         </div>
     `;
     
     // Update navigation button counts
     updatePublicationNavCounts();
+}
+
+/**
+ * Bar chart of publications per year (every type), one column per year from
+ * the first to the latest, so gap years read as gaps.
+ * @returns {string} HTML, or '' when no item carries a year
+ */
+function renderPublicationYearChart() {
+    const perYear = {};
+    PUB_TYPES.flatMap(pubTypeList).forEach(pub => {
+        const year = parseInt(pub.year, 10);
+        if (year) perYear[year] = (perYear[year] || 0) + 1;
+    });
+
+    const years = Object.keys(perYear).map(Number);
+    if (!years.length) return '';
+
+    const first = Math.min(...years);
+    const last = Math.max(...years);
+    const peak = Math.max(...Object.values(perYear));
+
+    const columns = [];
+    for (let year = first; year <= last; year++) {
+        const count = perYear[year] || 0;
+        const height = count ? Math.max(4, Math.round((count / peak) * 100)) : 0;
+        const label = `${count} publication${count === 1 ? '' : 's'} in ${year}`;
+        columns.push(`
+            <div class="pub-chart-col" title="${label}">
+                <span class="pub-chart-track">
+                    <span class="pub-chart-value">${count || ''}</span>
+                    <span class="pub-chart-bar" style="height: ${height}%"></span>
+                </span>
+                <span class="pub-chart-year">${String(year).slice(-2)}</span>
+                <span class="sr-only">${label}</span>
+            </div>
+        `);
+    }
+
+    return `
+        <figure class="pub-year-chart" aria-label="Publications per year, ${first} to ${last}">
+            <figcaption class="eyebrow">Publications per year</figcaption>
+            <div class="pub-chart-bars">${columns.join('')}</div>
+        </figure>
+    `;
 }
 
 // --------------------------------------------------------------------------
@@ -1956,8 +1948,8 @@ function loadJournals() {
     
     if (journals.length === 0) {
         journalsContainer.innerHTML = `
-            <div style="text-align: center; padding: 40px; color: #6c757d;">
-                <i class="fas fa-book" style="font-size: 3em; margin-bottom: 20px;"></i>
+            <div class="empty-state">
+                <i class="fas fa-book" aria-hidden="true"></i>
                 <h3>No journal publications found</h3>
                 <p>Please check the publications.json file.</p>
             </div>
@@ -1997,8 +1989,8 @@ function loadConferences() {
     
     if (conferences.length === 0) {
         conferencesContainer.innerHTML = `
-            <div style="text-align: center; padding: 40px; color: #6c757d;">
-                <i class="fas fa-users" style="font-size: 3em; margin-bottom: 20px;"></i>
+            <div class="empty-state">
+                <i class="fas fa-users" aria-hidden="true"></i>
                 <h3>No conference publications found</h3>
                 <p>Please check the publications.json file.</p>
             </div>
@@ -2036,8 +2028,8 @@ function loadKoreanConferences() {
     
     if (korean.length === 0) {
         koreanContainer.innerHTML = `
-            <div style="text-align: center; padding: 40px; color: #6c757d;">
-                <i class="fas fa-flag" style="font-size: 3em; margin-bottom: 20px;"></i>
+            <div class="empty-state">
+                <i class="fas fa-flag" aria-hidden="true"></i>
                 <h3>No Korean conference publications found</h3>
                 <p>Please check the publications.json file.</p>
             </div>
@@ -2073,8 +2065,8 @@ function loadTechnicalReports() {
 
     if (reports.length === 0) {
         reportsContainer.innerHTML = `
-            <div style="text-align: center; padding: 40px; color: #6c757d;">
-                <i class="fas fa-file-alt" style="font-size: 3em; margin-bottom: 20px;"></i>
+            <div class="empty-state">
+                <i class="fas fa-file-alt" aria-hidden="true"></i>
                 <h3>No book chapters or patents found</h3>
                 <p>Please check the publications.json file.</p>
             </div>
@@ -2143,8 +2135,8 @@ function loadExperienceContent() {
     
     if (experienceData.length === 0) {
         experienceContainer.innerHTML = `
-            <div style="text-align: center; padding: 40px; color: #6c757d;">
-                <i class="fas fa-briefcase" style="font-size: 3em; margin-bottom: 20px;"></i>
+            <div class="empty-state">
+                <i class="fas fa-briefcase" aria-hidden="true"></i>
                 <h3>No experience data found</h3>
                 <p>Please check the experience.json file.</p>
             </div>
@@ -2238,25 +2230,35 @@ function renderExperienceRole(exp, sharedDepartment) {
     const duration = exp.duration?.display || exp.duration || '';
     const isCurrent = /present|current/i.test(duration);
 
+    // Facts as a definition list: condensed label | value
+    const facts = [
+        ['Department', !sharedDepartment && exp.department],
+        ['Course', exp.course],
+        ['Task', exp.task],
+        ['Responsibilities', Array.isArray(exp.primary_responsibilities) ? exp.primary_responsibilities[0] : exp.primary_responsibilities],
+        ['Responsibilities', exp.responsibilities]
+    ].filter(([, value]) => value);
+
     return `
         <div class="role-entry${isCurrent ? ' role-current' : ''}">
-            <h4 class="role-title">${exp.position || exp.title}</h4>
-            ${duration ? `<p class="exp-duration">${duration}</p>` : ''}
-            ${unit}
-            ${!sharedDepartment && exp.department ? `<p><strong>Department:</strong> ${exp.department}</p>` : ''}
-            ${exp.course ? `<p><strong>Course:</strong> ${exp.course}</p>` : ''}
-            ${exp.task ? `<p><strong>Task:</strong> ${exp.task}</p>` : ''}
-            ${exp.primary_responsibilities ? `<p><strong>Responsibilities:</strong> ${Array.isArray(exp.primary_responsibilities) ? exp.primary_responsibilities[0] : exp.primary_responsibilities}</p>` : ''}
-            ${exp.responsibilities ? `<p><strong>Responsibilities:</strong> ${exp.responsibilities}</p>` : ''}
-            ${Array.isArray(exp.courses) && exp.courses.length ? `
-                <ul class="role-courses">
-                    ${exp.courses.map(course => `
-                        <li>
-                            <span class="role-course-level">${escapeHtml(course.level || '')}</span>
-                            <span class="role-course-title">${escapeHtml(course.title)}</span>
-                        </li>
-                    `).join('')}
-                </ul>` : ''}
+            <p class="role-date">${duration}</p>
+            <div class="role-body">
+                <h4 class="role-title">${exp.position || exp.title}</h4>
+                ${unit}
+                ${facts.length ? `
+                    <dl class="role-facts">
+                        ${facts.map(([label, value]) => `<dt>${label}</dt><dd>${value}</dd>`).join('')}
+                    </dl>` : ''}
+                ${Array.isArray(exp.courses) && exp.courses.length ? `
+                    <ul class="role-courses">
+                        ${exp.courses.map(course => `
+                            <li>
+                                <span class="role-course-level">${escapeHtml(course.level || '')}</span>
+                                <span class="role-course-title">${escapeHtml(course.title)}</span>
+                            </li>
+                        `).join('')}
+                    </ul>` : ''}
+            </div>
         </div>
     `;
 }
@@ -2277,8 +2279,8 @@ function loadProjectsContent() {
     
     if (projectsData.length === 0) {
         projectsContainer.innerHTML = `
-            <div style="text-align: center; padding: 40px; color: #6c757d;">
-                <i class="fas fa-project-diagram" style="font-size: 3em; margin-bottom: 20px;"></i>
+            <div class="empty-state">
+                <i class="fas fa-project-diagram" aria-hidden="true"></i>
                 <h3>No projects found</h3>
                 <p>Please check the projects.json file.</p>
             </div>
@@ -2286,32 +2288,44 @@ function loadProjectsContent() {
         return;
     }
     
-    // Newest first, so the timeline reads from current work downwards.
+    // Newest first, so the list reads from current work downwards.
     const ordered = [...projectsData].sort(
         (a, b) => projectTimelineSortKey(b) - projectTimelineSortKey(a)
     );
 
-    projectsContainer.innerHTML = ordered.map((project, index) => `
-        <div class="project-entry ${index % 2 === 0 ? 'is-left' : 'is-right'}">
-            <span class="project-marker" aria-hidden="true">${projectMarkerLabel(project)}</span>
-            <div class="project-card" data-project-id="${project.id}" role="button" tabindex="0">
+    // One "plate" per project: picture (or icon well) left, details right.
+    projectsContainer.innerHTML = ordered.map(project => {
+        const icon = project.icon || 'fas fa-project-diagram';
+        const funding = project.funding || project.funding_source || '';
+        const isOngoing = /ongoing|current|active/i.test(project.status || '');
+        const chips = Array.isArray(project.technologies) ? project.technologies : [];
+
+        return `
+        <article class="project-card" data-project-id="${project.id}" role="button" tabindex="0"
+                 aria-label="${escapeHtml(project.title)}: view details">
+            ${project.image ? `
                 <div class="project-image">
-                    ${project.image ? `
-                        <img src="${project.image}" alt="${project.title}" class="project-card-image"
-                             onerror="this.outerHTML='&lt;i class=\\'${project.icon || 'fas fa-project-diagram'}\\'&gt;&lt;/i&gt;'" />
-                    ` : `
-                        <i class="${project.icon || 'fas fa-project-diagram'}"></i>
-                    `}
+                    <img src="${project.image}" alt="" class="project-card-image"
+                         onerror="this.parentElement.classList.add('placeholder'); this.outerHTML='&lt;i class=\\'${icon}\\'&gt;&lt;/i&gt;'" />
                 </div>
-                <div class="project-info">
-                    <div class="project-title">${project.title}</div>
-                    <div class="project-role">${project.role}</div>
-                    <div class="project-duration">${project.duration}</div>
-                    ${project.status ? `<span class="project-status">${project.status}</span>` : ''}
-                </div>
+            ` : `
+                <div class="project-image placeholder" aria-hidden="true"><i class="${icon}"></i></div>
+            `}
+            <div class="project-info">
+                <p class="project-meta">
+                    <span class="project-duration">${project.duration}</span>
+                    ${project.status ? `<span class="project-status${isOngoing ? ' status-ongoing' : ''}">${project.status}</span>` : ''}
+                </p>
+                <h3 class="project-title">${project.title}</h3>
+                <p class="project-role">${project.role}</p>
+                ${funding ? `<p class="project-funding">${funding}</p>` : ''}
+                ${project.description ? `<p class="project-desc">${project.description}</p>` : ''}
+                ${chips.length ? `<div class="chip-row">${chips.map(c => `<span class="chip">${escapeHtml(c)}</span>`).join('')}</div>` : ''}
+                <span class="project-link">View details <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
             </div>
-        </div>
-    `).join('');
+        </article>
+        `;
+    }).join('');
 }
 
 const PROJECT_MONTHS = {
@@ -2348,20 +2362,6 @@ function projectTimelineSortKey(project) {
 }
 
 /**
- * Label for the marker sitting on the rail: "2021–25" for a span,
- * a bare year for a project that starts and ends in the same one.
- */
-function projectMarkerLabel(project) {
-    const parts = String(project.duration || '').split(/[–—-]/);
-    const start = Math.floor(parseProjectDatePart(parts[0] || '') / 100);
-    const end = parts.length > 1 ? Math.floor(parseProjectDatePart(parts[1]) / 100) : 0;
-
-    if (!start) return '';
-    if (!end || end === start) return String(start);
-    return `${start}–${String(end).slice(-2)}`;
-}
-
-/**
  * Open project modal with detailed information
  * @param {string} projectId - ID of the project
  */
@@ -2372,6 +2372,20 @@ function openProjectModal(projectId) {
     const project = projectsData.find(p => p.id === projectId);
     if (!project) return;
     
+    const list = items => `<ul class="modal-list">${items.map(item => `<li>${item}</li>`).join('')}</ul>`;
+    const funding = project.funding || project.funding_source;
+    const collaborators = Array.isArray(project.collaborators) ? project.collaborators.join(', ') : project.collaborators;
+    const facts = [
+        ['Duration', project.duration],
+        ['Role', project.role],
+        ['Supervisor', project.supervisor],
+        ['Funding', funding],
+        ['Collaborators', collaborators],
+        ['Status', project.status]
+    ].filter(([, value]) => value);
+    const section = (title, body) => `<section class="modal-section"><h3>${title}</h3>${body}</section>`;
+    const paragraphs = value => (Array.isArray(value) ? value : [value]).map(text => `<p>${text}</p>`).join('');
+
     content.innerHTML = `
         ${project.image ? `
             <div class="project-modal-image-frame">
@@ -2379,68 +2393,29 @@ function openProjectModal(projectId) {
                      onerror="this.closest('.project-modal-image-frame').style.display='none'" />
             </div>
         ` : ''}
-        <h2 style="color: var(--text-primary); margin-bottom: 20px;">${project.title}</h2>
-        <div style="margin-bottom: 15px; color: var(--text-secondary);">
-            <strong>Duration:</strong> ${project.duration}<br>
-            <strong>Role:</strong> ${project.role}<br>
-            ${project.supervisor ? `<strong>Supervisor:</strong> ${project.supervisor}<br>` : ''}
-            ${project.funding || project.funding_source ? `<strong>Funding:</strong> ${project.funding || project.funding_source}<br>` : ''}
-            ${project.collaborators ? `<strong>Collaborators:</strong> ${Array.isArray(project.collaborators) ? project.collaborators.join(', ') : project.collaborators}<br>` : ''}
-            ${project.status ? `<strong>Status:</strong> ${project.status}<br>` : ''}
-        </div>
-        <h3 style="color: var(--text-primary); margin: 20px 0 10px 0;">Project Description</h3>
-        <p style="margin-bottom: 20px; line-height: 1.7; max-width: 72ch; color: var(--text-secondary);">${project.description || project.detailed_description}</p>
-        ${project.problem ? `
-            <h3 style="color: var(--text-primary); margin: 20px 0 10px 0;">Problem &amp; Challenges</h3>
-            <ul style="margin-bottom: 20px; padding-left: 20px; color: var(--text-secondary);">
-                ${project.problem.map(item => `<li style="margin-bottom: 8px; line-height: 1.5;">${item}</li>`).join('')}
-            </ul>
-        ` : ''}
-        ${project.objectives ? `
-            <h3 style="color: var(--text-primary); margin: 20px 0 10px 0;">Objectives</h3>
-            <ul style="margin-bottom: 20px; padding-left: 20px; color: var(--text-secondary);">
-                ${project.objectives.map(obj => `<li style="margin-bottom: 8px; line-height: 1.5;">${obj}</li>`).join('')}
-            </ul>
-        ` : ''}
-        ${project.methodology ? `
-            <h3 style="color: var(--text-primary); margin: 20px 0 10px 0;">Methodology</h3>
-            <ul style="margin-bottom: 20px; padding-left: 20px; color: var(--text-secondary);">
-                ${project.methodology.map(item => `<li style="margin-bottom: 8px; line-height: 1.5;">${item}</li>`).join('')}
-            </ul>
-        ` : ''}
-        ${project.workflow_stages ? `
-            <h3 style="color: var(--text-primary); margin: 20px 0 10px 0;">Workflow</h3>
-            <div style="margin-bottom: 20px;">
-                ${project.workflow_stages.map(s => `
-                    <div style="margin-bottom: 14px; padding: 12px 15px; background: var(--bg-tertiary); border-left: 4px solid var(--secondary-color); border-radius: var(--radius-xs);">
-                        <strong style="color: var(--text-primary);">${s.stage}</strong>
-                        <p style="margin: 6px 0 0 0; line-height: 1.5; color: var(--text-secondary);">${s.description}</p>
-                    </div>
+        <span class="eyebrow modal-eyebrow">Project</span>
+        <h2 class="modal-title">${project.title}</h2>
+        <dl class="modal-facts">
+            ${facts.map(([label, value]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')}
+        </dl>
+        ${section('Project Description', `<p>${project.description || project.detailed_description || ''}</p>`)}
+        ${project.problem ? section('Problem &amp; Challenges', list(project.problem)) : ''}
+        ${project.objectives ? section('Objectives', list(project.objectives)) : ''}
+        ${project.methodology ? section('Methodology', list(project.methodology)) : ''}
+        ${project.workflow_stages ? section('Workflow', `
+            <ol class="modal-steps">
+                ${project.workflow_stages.map(stage => `
+                    <li><div><strong>${stage.stage}</strong><p>${stage.description}</p></div></li>
                 `).join('')}
-            </div>
-        ` : ''}
-        ${project.contribution ? `
-            <h3 style="color: var(--text-primary); margin: 20px 0 10px 0;">Contribution</h3>
-            <ul style="margin-bottom: 20px; padding-left: 20px; color: var(--text-secondary);">
-                ${project.contribution.map(item => `<li style="margin-bottom: 8px; line-height: 1.5;">${item}</li>`).join('')}
-            </ul>
-        ` : ''}
-        ${project.technologies ? `
-            <h3 style="color: var(--text-primary); margin: 20px 0 10px 0;">Technologies Used</h3>
-            <p style="margin-bottom: 20px; background: var(--bg-tertiary); color: var(--text-primary); border: 1px solid var(--border-color); padding: 15px; border-radius: var(--radius-md); font-family: monospace;">${Array.isArray(project.technologies) ? project.technologies.join(', ') : project.technologies}</p>
-        ` : ''}
-        ${project.outcomes ? `
-            <h3 style="color: var(--text-primary); margin: 20px 0 10px 0;">Key Outcomes</h3>
-            <div style="background: var(--bg-tertiary); padding: 15px; border-radius: var(--radius-md); border-left: 4px solid var(--success-color); color: var(--text-primary);">
-                ${Array.isArray(project.outcomes) ? project.outcomes.map(outcome => `<p style="margin-bottom: 10px;">${outcome}</p>`).join('') : `<p>${project.outcomes}</p>`}
-            </div>
-        ` : ''}
-        ${project.outputs ? `
-            <h3 style="color: var(--text-primary); margin: 20px 0 10px 0;">Outputs</h3>
-            <div style="background: var(--bg-tertiary); padding: 15px; border-radius: var(--radius-md); border-left: 4px solid var(--success-color); color: var(--text-primary);">
-                ${Array.isArray(project.outputs) ? project.outputs.map(out => `<p style="margin-bottom: 10px;">${out}</p>`).join('') : `<p>${project.outputs}</p>`}
-            </div>
-        ` : ''}
+            </ol>`) : ''}
+        ${project.contribution ? section('Contribution', list(project.contribution)) : ''}
+        ${project.technologies ? section('Technologies Used', `
+            <div class="chip-row">
+                ${(Array.isArray(project.technologies) ? project.technologies : String(project.technologies).split(/,\s*/))
+                    .map(tech => `<span class="chip">${escapeHtml(tech)}</span>`).join('')}
+            </div>`) : ''}
+        ${project.outcomes ? section('Key Outcomes', `<div class="modal-callout">${paragraphs(project.outcomes)}</div>`) : ''}
+        ${project.outputs ? section('Outputs', `<div class="modal-callout">${paragraphs(project.outputs)}</div>`) : ''}
     `;
     
     modal.style.display = 'block';
@@ -2515,40 +2490,44 @@ function openSeminarModal(seminarId) {
 
     const title = escapeHtml(seminar.title);
 
+    const facts = [
+        ['Organized by', seminar.organizer],
+        ['Date', seminar.date],
+        ['Location', seminar.location],
+        ['Role', seminar.role]
+    ].filter(([, value]) => value);
+
     content.innerHTML = `
-        <h2 style="color: var(--text-primary); margin-bottom: 20px; text-align: center;">${title}</h2>
+        <span class="eyebrow modal-eyebrow">${escapeHtml(seminar.type || 'Talk')}</span>
+        <h2 class="modal-title">${title}</h2>
         ${seminar.image ? `
-            <div class="modal-certificate-image" style="text-align: center;">
+            <figure class="modal-figure modal-certificate-image">
                 <img src="${escapeHtml(seminar.image)}" alt="${title} certificate" class="modal-certificate-preview" data-image-zoom-src="${escapeHtml(seminar.image)}" data-image-zoom-alt="${title}" data-fallback-icon="fas fa-chalkboard-user">
-                <p style="font-size: 0.9em; color: var(--text-muted); margin-top: 10px; text-align: center;">Click image to enlarge</p>
-            </div>
+                <figcaption>Click the image to enlarge</figcaption>
+            </figure>
         ` : ''}
-        <div style="text-align: center; background: var(--bg-tertiary); padding: 20px; border-radius: var(--radius-md); border: 1px solid var(--border-color); margin: 20px 0; color: var(--text-secondary);">
-            ${seminar.organizer ? `<p style="margin-bottom: 10px;"><strong>Organized by:</strong> ${escapeHtml(seminar.organizer)}</p>` : ''}
-            ${seminar.date ? `<p style="margin-bottom: 10px;"><strong>Date:</strong> ${escapeHtml(seminar.date)}</p>` : ''}
-            ${seminar.location ? `<p style="margin-bottom: 10px;"><strong>Location:</strong> ${escapeHtml(seminar.location)}</p>` : ''}
-            ${seminar.role ? `<p style="margin-bottom: 10px;"><strong>Role:</strong> ${escapeHtml(seminar.role)}</p>` : ''}
-            ${seminar.description ? `<p style="margin-bottom: 0;"><strong>Description:</strong> ${escapeHtml(seminar.description)}</p>` : ''}
-        </div>
+        ${facts.length ? `
+            <dl class="modal-facts">
+                ${facts.map(([label, value]) => `<div><dt>${label}</dt><dd>${escapeHtml(value)}</dd></div>`).join('')}
+            </dl>` : ''}
+        ${seminar.description ? `
+            <section class="modal-section">
+                <h3>Description</h3>
+                <p>${escapeHtml(seminar.description)}</p>
+            </section>` : ''}
         ${(seminar.topics && seminar.topics.length) ? `
-            <div style="margin-top: 20px;">
-                <h4 style="color: var(--text-primary); margin-bottom: 10px;">Topics:</h4>
-                <div style="display: flex; flex-wrap: wrap; gap: 10px;">
-                    ${seminar.topics.map(topic => `
-                        <span style="background: linear-gradient(135deg, var(--secondary-color) 0%, var(--accent-color) 100%);
-                                     color: white; padding: 5px 12px; border-radius: 15px;
-                                     font-size: 0.8em; font-weight: 500;">${escapeHtml(topic)}</span>
-                    `).join('')}
+            <section class="modal-section">
+                <h3>Topics</h3>
+                <div class="chip-row">
+                    ${seminar.topics.map(topic => `<span class="chip">${escapeHtml(topic)}</span>`).join('')}
                 </div>
-            </div>
-        ` : ''}
+            </section>` : ''}
         ${seminar.verification_url ? `
-            <div style="text-align: center; margin-top: 20px;">
-                <a href="${escapeHtml(seminar.verification_url)}" target="_blank" rel="noopener" style="color: var(--secondary-color); text-decoration: none; font-weight: 500;">
-                    <i class="fas fa-external-link-alt"></i> More Information
+            <div class="modal-links">
+                <a href="${escapeHtml(seminar.verification_url)}" target="_blank" rel="noopener" class="btn">
+                    <i class="fas fa-external-link-alt" aria-hidden="true"></i> More Information
                 </a>
-            </div>
-        ` : ''}
+            </div>` : ''}
     `;
     attachImageFallbacks(content);
 
@@ -2570,14 +2549,13 @@ function loadCertificatesContent() {
     // Update awards section
     const awardsContainer = document.querySelector('.awards-container');
     if (awardsContainer && certificatesData.awards) {
+        // Ledger rows: condensed date | title and issuer
         awardsContainer.innerHTML = certificatesData.awards.map(award => `
             <div class="award-item">
-                <div class="award-icon">
-                    <i class="${award.icon || 'fas fa-trophy'}"></i>
-                </div>
+                <span class="award-date">${award.date || ''}</span>
                 <div class="award-content">
                     <strong>${award.title}</strong>
-                    <p>${award.issuer} (${award.date})</p>
+                    <p>${award.issuer}</p>
                 </div>
             </div>
         `).join('');
@@ -2590,8 +2568,8 @@ function loadCertificatesContent() {
     
     if (certifications.length === 0) {
         certificatesContainer.innerHTML = `
-            <div style="text-align: center; padding: 40px; color: #6c757d;">
-                <i class="fas fa-certificate" style="font-size: 3em; margin-bottom: 20px;"></i>
+            <div class="empty-state">
+                <i class="fas fa-certificate" aria-hidden="true"></i>
                 <h3>No certifications found</h3>
                 <p>Please check the certificates.json file.</p>
             </div>
@@ -2601,10 +2579,10 @@ function loadCertificatesContent() {
     
     certificatesContainer.innerHTML = certifications.map(cert => `
         <div class="certificate-card" data-certificate-id="${cert.id}" role="button" tabindex="0">
-            <div class="certificate-image">
+            <div class="certificate-image${cert.image ? '' : ' placeholder'}">
                 ${cert.image ? 
                     `<img src="${cert.image}" alt="${cert.title}" data-fallback-icon="fas fa-certificate">` :
-                    `<i class="fas fa-certificate"></i>`
+                    `<i class="fas fa-certificate" aria-hidden="true"></i>`
                 }
             </div>
             <div class="certificate-caption">${cert.title}</div>
@@ -2625,48 +2603,45 @@ function openCertificateModal(certId) {
     const cert = certifications.find(c => c.id === certId);
     if (!cert) return;
     
+    const facts = [
+        ['Issued by', cert.issuer],
+        ['Date', cert.date],
+        ['Category', cert.category],
+        ['Credential ID', cert.credential_id]
+    ].filter(([, value]) => value);
+
     content.innerHTML = `
-        <h2 style="color: var(--text-primary); margin-bottom: 20px; text-align: center;">${cert.title}</h2>
+        <span class="eyebrow modal-eyebrow">Certification</span>
+        <h2 class="modal-title">${cert.title}</h2>
         ${cert.image ? `
-            <div class="modal-certificate-image" style="text-align: center;">
+            <figure class="modal-figure modal-certificate-image">
                 <img src="${cert.image}" alt="${cert.title}" class="modal-certificate-preview" data-image-zoom-src="${cert.image}" data-image-zoom-alt="${cert.title}">
-                <p style="font-size: 0.9em; color: var(--text-muted); margin-top: 10px; text-align: center;">Click image to enlarge</p>
-            </div>
+                <figcaption>Click the image to enlarge</figcaption>
+            </figure>
         ` : `
-            <div style="text-align: center; margin: 30px 0;">
-                <div style="width: 300px; height: 200px; background: linear-gradient(135deg, var(--secondary-color) 0%, var(--accent-color) 100%); 
-                            border-radius: var(--radius-lg); margin: 0 auto; display: flex; align-items: center; justify-content: center; 
-                            color: white; font-size: 3em; box-shadow: 0 10px 30px rgba(0,0,0,0.2);">
-                    <i class="fas fa-certificate"></i>
-                </div>
-            </div>
+            <div class="modal-figure placeholder" aria-hidden="true"><i class="fas fa-certificate"></i></div>
         `}
-        <div style="text-align: center; background: var(--bg-tertiary); padding: 20px; border-radius: var(--radius-md); border: 1px solid var(--border-color); margin: 20px 0; color: var(--text-secondary);">
-            <p style="margin-bottom: 10px;"><strong>Issued by:</strong> ${cert.issuer}</p>
-            ${cert.date ? `<p style="margin-bottom: 10px;"><strong>Date:</strong> ${cert.date}</p>` : ''}
-            ${cert.category ? `<p style="margin-bottom: 10px;"><strong>Category:</strong> ${cert.category}</p>` : ''}
-            ${cert.credential_id ? `<p style="margin-bottom: 10px;"><strong>Credential ID:</strong> ${cert.credential_id}</p>` : ''}
-            <p style="margin-bottom: 0;"><strong>Description:</strong> ${cert.description}</p>
-        </div>
+        <dl class="modal-facts">
+            ${facts.map(([label, value]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')}
+        </dl>
+        ${cert.description ? `
+            <section class="modal-section">
+                <h3>Description</h3>
+                <p>${cert.description}</p>
+            </section>` : ''}
         ${cert.skills ? `
-            <div style="margin-top: 20px;">
-                <h4 style="color: var(--text-primary); margin-bottom: 10px;">Skills Acquired:</h4>
-                <div style="display: flex; flex-wrap: wrap; gap: 10px;">
-                    ${cert.skills.map(skill => `
-                        <span style="background: linear-gradient(135deg, var(--secondary-color) 0%, var(--accent-color) 100%); 
-                                     color: white; padding: 5px 12px; border-radius: 15px; 
-                                     font-size: 0.8em; font-weight: 500;">${skill}</span>
-                    `).join('')}
+            <section class="modal-section">
+                <h3>Skills Acquired</h3>
+                <div class="chip-row">
+                    ${cert.skills.map(skill => `<span class="chip">${skill}</span>`).join('')}
                 </div>
-            </div>
-        ` : ''}
+            </section>` : ''}
         ${cert.verification_url ? `
-            <div style="text-align: center; margin-top: 20px;">
-                <a href="${cert.verification_url}" target="_blank" rel="noopener" style="color: var(--secondary-color); text-decoration: none; font-weight: 500;">
-                    <i class="fas fa-external-link-alt"></i> Verify Certificate
+            <div class="modal-links">
+                <a href="${cert.verification_url}" target="_blank" rel="noopener" class="btn">
+                    <i class="fas fa-external-link-alt" aria-hidden="true"></i> Verify Certificate
                 </a>
-            </div>
-        ` : ''}
+            </div>` : ''}
     `;
     attachImageFallbacks(content);
     
@@ -2783,17 +2758,6 @@ function handleModalClick(event) {
  * Scroll smoothly to the top of the page with animation
  */
 function scrollToTop() {
-    const scrollButton = document.getElementById('scrollToTop');
-    
-    // Add clicked animation
-    if (scrollButton) {
-        scrollButton.style.transform = 'scale(0.85) translateY(-3px)';
-        setTimeout(() => {
-            scrollButton.style.transform = '';
-        }, 200);
-    }
-    
-    // Use native smooth scroll for better performance
     window.scrollTo({
         top: 0,
         behavior: 'smooth'
@@ -2829,51 +2793,11 @@ function initializeScrollToTop() {
     }, 50);
     
     window.addEventListener('scroll', handleScroll, { passive: true });
-    
-    // Enhanced hover effects
-    scrollButton.addEventListener('mouseenter', () => {
-        scrollButton.style.transform = 'translateY(-8px) scale(1.1)';
-        scrollButton.style.boxShadow = '0 12px 35px rgba(var(--primary-color-rgb), 0.4)';
-    });
-    
-    scrollButton.addEventListener('mouseleave', () => {
-        scrollButton.style.transform = 'translateY(0) scale(1)';
-        scrollButton.style.boxShadow = '';
-    });
 }
 
 // ==========================================================================
 // Animation and UI Functions
 // ==========================================================================
-
-/**
- * Initialize intersection observer for animations
- */
-function initializeAnimations() {
-    const observerOptions = {
-        threshold: 0.1,
-        rootMargin: '0px 0px -50px 0px'
-    };
-
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.style.transform = 'translateY(0)';
-                entry.target.style.opacity = '1';
-                entry.target.classList.add('animated');
-            }
-        });
-    }, observerOptions);
-
-    // Observe elements that should animate
-    const animateElements = '.experience-item, .publication-item, .project-card, .certificate-card, .award-item, .activity-item, .seminar-item, .news-item, .news-card, .highlight-card, .skill-item';
-    document.querySelectorAll(animateElements).forEach(el => {
-        el.style.transform = 'translateY(20px)';
-        el.style.opacity = '0';
-        el.style.transition = 'all 0.6s ease';
-        observer.observe(el);
-    });
-}
 
 /**
  * Add smooth scrolling to anchor links
@@ -2949,138 +2873,6 @@ function initializeHeaderEffects() {
 // ==========================================================================
 
 /**
- * Quantum field behind all page content: a single still canvas over the CSS
- * colour washes of .grid-background. It carries interference fringes from two
- * sources (the moire where the ring sets cross is the interference pattern)
- * and a lattice of linked qubits. Nothing moves; it is redrawn only when the
- * window is resized or the theme changes.
- */
-function initializeGridBackground() {
-    const background = document.querySelector('.grid-background');
-    if (!background || background.querySelector('canvas')) return;
-
-    background.setAttribute('aria-hidden', 'true');
-    const canvas = document.createElement('canvas');
-    const pen = canvas.getContext('2d');
-    if (!pen) return;
-    background.appendChild(canvas);
-
-    const CELL = 168;           // lattice pitch, px
-    const FRINGE = 38;          // spacing of the interference rings, px
-    let width = 0;
-    let height = 0;
-    let ink = '';
-    let strength = 1;
-    let nodes = [];
-    let links = [];
-
-    /* Seeded, so the lattice is the same on every visit and every resize. */
-    function seeded(seed) {
-        let a = seed >>> 0;
-        return function () {
-            a = (a + 0x6d2b79f5) >>> 0;
-            let t = a;
-            t = Math.imul(t ^ (t >>> 15), t | 1);
-            t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-            return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-        };
-    }
-
-    function readTheme() {
-        const dark = document.documentElement.getAttribute('data-theme') === 'dark';
-        const styles = getComputedStyle(document.documentElement);
-        ink = (styles.getPropertyValue('--secondary-color-rgb') || '').trim() || '44, 79, 168';
-        // Light ink on a dark ground reads stronger at equal alpha; ease off.
-        strength = dark ? 0.8 : 1;
-    }
-
-    function layout() {
-        const random = seeded(97);
-        const cols = Math.ceil(width / CELL) + 1;
-        const rows = Math.ceil(height / CELL) + 1;
-        const at = [];
-        nodes = [];
-        links = [];
-        for (let r = 0; r < rows; r++) {
-            for (let c = 0; c < cols; c++) {
-                const keep = random() > 0.22;
-                const node = keep ? {
-                    x: (c + 0.5 + (random() - 0.5) * 0.62) * CELL - CELL / 2,
-                    y: (r + 0.5 + (random() - 0.5) * 0.62) * CELL - CELL / 2,
-                    qubit: random() > 0.7
-                } : null;
-                at.push(node);
-                if (!node) continue;
-                nodes.push(node);
-                const left = c > 0 ? at[r * cols + c - 1] : null;
-                const up = r > 0 ? at[(r - 1) * cols + c] : null;
-                const diagonal = r > 0 && c > 0 ? at[(r - 1) * cols + c - 1] : null;
-                if (left && random() > 0.2) links.push([left, node]);
-                if (up && random() > 0.2) links.push([up, node]);
-                if (diagonal && random() > 0.78) links.push([diagonal, node]);
-            }
-        }
-    }
-
-    function draw() {
-        pen.clearRect(0, 0, width, height);
-
-        // Interference fringes from two sources
-        const reach = Math.hypot(width, height);
-        pen.lineWidth = 1;
-        pen.strokeStyle = `rgba(${ink}, ${(0.05 * strength).toFixed(4)})`;
-        [[width * 0.14, height * 0.08], [width * 0.86, height * 0.34]].forEach(([cx, cy]) => {
-            for (let radius = FRINGE; radius < reach; radius += FRINGE) {
-                pen.beginPath();
-                pen.arc(cx, cy, radius, 0, Math.PI * 2);
-                pen.stroke();
-            }
-        });
-
-        // Lattice: links, then nodes; some nodes carry a qubit ring
-        pen.strokeStyle = `rgba(${ink}, ${(0.12 * strength).toFixed(4)})`;
-        pen.beginPath();
-        links.forEach(([a, b]) => {
-            pen.moveTo(a.x, a.y);
-            pen.lineTo(b.x, b.y);
-        });
-        pen.stroke();
-        nodes.forEach((node) => {
-            pen.fillStyle = `rgba(${ink}, ${(0.34 * strength).toFixed(4)})`;
-            pen.beginPath();
-            pen.arc(node.x, node.y, 1.7, 0, Math.PI * 2);
-            pen.fill();
-            if (!node.qubit) return;
-            pen.strokeStyle = `rgba(${ink}, ${(0.2 * strength).toFixed(4)})`;
-            pen.beginPath();
-            pen.arc(node.x, node.y, 6, 0, Math.PI * 2);
-            pen.stroke();
-        });
-    }
-
-    function resize() {
-        width = background.clientWidth;
-        height = background.clientHeight;
-        const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
-        canvas.width = Math.round(width * ratio);
-        canvas.height = Math.round(height * ratio);
-        pen.setTransform(ratio, 0, 0, ratio, 0, 0);
-        layout();
-        draw();
-    }
-
-    window.addEventListener('resize', throttle(resize, 150), { passive: true });
-
-    new MutationObserver(() => {
-        readTheme();
-        draw();
-    }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-
-    readTheme();
-    resize();
-}
-
-/**
  * Initialize the application when DOM is loaded
  */
 document.addEventListener('DOMContentLoaded', async function() {
@@ -3094,7 +2886,6 @@ document.addEventListener('DOMContentLoaded', async function() {
     
     // Initialize critical components immediately
     initializeTheme(); // Initialize theme toggle functionality first
-    initializeGridBackground();
     initializeStaticEventHandlers();
     
     // Wait for data to load
@@ -3106,8 +2897,11 @@ document.addEventListener('DOMContentLoaded', async function() {
     initializeHeaderEffects();
     initializeScrollToTop();
     
-    // Initialize tab from URL hash on page load
+    // Initialize tab from URL hash on page load. The browser has already
+    // jumped to the tab's anchor; settle at the top at once instead of
+    // animating back up.
     initializeTabFromUrl();
+    window.scrollTo({ top: 0, behavior: 'instant' });
     
     // Render the home Highlights (latest news) and the News list below them
     renderHighlights();
@@ -3124,9 +2918,6 @@ document.addEventListener('DOMContentLoaded', async function() {
     // Add mobile menu click outside listener
     document.addEventListener('click', closeMobileMenuOnClickOutside);
     
-    // Initialize animations after a short delay
-    setTimeout(initializeAnimations, 500);
-
     // Handle browser back/forward navigation
     window.addEventListener('hashchange', function() {
         const currentTab = getCurrentTab();
@@ -3137,8 +2928,8 @@ document.addEventListener('DOMContentLoaded', async function() {
     const handleResize = debounce(() => {
         syncHeaderHeight();
 
-        // Close mobile menu on desktop view
-        if (window.innerWidth > 768) {
+        // Close the menu sheet once the tabs fit in the bar again
+        if (window.innerWidth >= 1180) {
             const navMenu = document.querySelector('.nav-menu');
             const menuToggle = document.querySelector('.mobile-menu-toggle');
             if (navMenu && navMenu.classList.contains('active')) {
@@ -3309,7 +3100,7 @@ function renderSoftwareSection(section) {
             return `<div class="tool-info-section">
                 <h3 class="info-title">${escapeHtml(section.title)}</h3>
                 <ul class="software-features-list">
-                    ${(section.items || []).map(it => `<li><i class="${escapeHtml(it.icon || 'fas fa-check')}"></i>${it.html}</li>`).join('')}
+                    ${(section.items || []).map(it => `<li><i class="${escapeHtml(it.icon || 'fas fa-check')}" aria-hidden="true"></i><span>${it.html}</span></li>`).join('')}
                 </ul>
             </div>`;
         case 'featureGrid':
@@ -3464,9 +3255,10 @@ function initializeMap() {
     const marker = L.marker([lat, lng]).addTo(mapInstance);
 
     // Add a circle to highlight the area
+    const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#2148c0';
     L.circle([lat, lng], {
-        color: '#3498db',
-        fillColor: '#3498db',
+        color: accent,
+        fillColor: accent,
         fillOpacity: 0.2,
         radius: 60
     }).addTo(mapInstance);
@@ -3546,43 +3338,6 @@ function initializeCopyButtons() {
                 btn.setAttribute('aria-label', label);
             }, 1800);
         });
-    });
-}
-
-/**
- * Stagger the contact cards into view. The reveal runs through a CSS class
- * rather than inline styles, which would otherwise out-specify the
- * stylesheet's :hover rules and leave the cards unable to lift.
- */
-function initializeContactAnimations() {
-    document.querySelectorAll('.contact-item').forEach((item, index) => {
-        item.classList.remove('is-revealed');
-        item.classList.add('is-revealing');
-        // Consumed only by the reveal rule, so it never delays :hover.
-        item.style.setProperty('--reveal-delay', `${index * 90}ms`);
-
-        // Next frame, so the browser registers the pre-reveal state first.
-        requestAnimationFrame(() => {
-            requestAnimationFrame(() => item.classList.add('is-revealed'));
-        });
-    });
-}
-
-/**
- * Initialize action buttons
- */
-function initializeActionButtons() {
-    const actionButtons = document.querySelectorAll('.action-btn');
-    actionButtons.forEach(button => {
-        if (button) {
-            button.addEventListener('mouseenter', function () {
-                this.style.transform = 'translateY(-2px) scale(1.05)';
-            });
-
-            button.addEventListener('mouseleave', function () {
-                this.style.transform = 'translateY(0) scale(1)';
-            });
-        }
     });
 }
 
@@ -4705,7 +4460,7 @@ function collabDrawNode(ctx, node, theme, alpha, color) {
             ? words[0][0] + words[words.length - 1][0]
             : (words[0] || '').slice(0, 2);
         ctx.fillStyle = theme.bg;
-        ctx.font = `600 ${(r * 0.72).toFixed(1)}px "Source Serif 4", Georgia, serif`;
+        ctx.font = `600 ${(r * 0.72).toFixed(1)}px "Archivo", system-ui, sans-serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(initials, node.sx, node.sy + r * 0.04);
@@ -4727,7 +4482,7 @@ function collabDrawLabel(ctx, node, theme, alpha, strong) {
     const maxW = (is3D ? 140 : (layout.labelMax || 128)) * zs;
 
     ctx.globalAlpha = alpha;
-    ctx.font = `${strong ? 600 : 500} ${fs.toFixed(1)}px Inter, sans-serif`;
+    ctx.font = `${strong ? 600 : 500} ${fs.toFixed(1)}px "Archivo", system-ui, sans-serif`;
     const text = collabTruncate(ctx, node.label, maxW);
     ctx.lineJoin = 'round';
     ctx.lineWidth = 3.5;
@@ -4758,7 +4513,7 @@ function collabDrawLabel(ctx, node, theme, alpha, strong) {
         ctx.fillText(text, x, node.sy - 1);
         // Second line: the tie strength, in the node's colour
         const sub = `${node.papers} joint publication${node.papers === 1 ? '' : 's'}`;
-        ctx.font = `500 ${(fs * 0.88).toFixed(1)}px Inter, sans-serif`;
+        ctx.font = `500 ${(fs * 0.88).toFixed(1)}px "Archivo", system-ui, sans-serif`;
         ctx.textBaseline = 'top';
         ctx.fillStyle = theme.muted;
         ctx.strokeText(sub, x, node.sy + 3);
@@ -4775,7 +4530,7 @@ function collabDrawLabel(ctx, node, theme, alpha, strong) {
 function collabDrawCenterLabel(ctx, center, theme, alpha) {
     const zs = Math.max(0.85, Math.min(1.35, collabNet.zoom * (collabNet.is3D ? center.scale : 1)));
     ctx.globalAlpha = alpha;
-    ctx.font = `600 ${(12.5 * zs).toFixed(1)}px Inter, sans-serif`;
+    ctx.font = `600 ${(12.5 * zs).toFixed(1)}px "Archivo", system-ui, sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
     ctx.lineJoin = 'round';
@@ -4793,7 +4548,7 @@ function collabDrawCenterLabel(ctx, center, theme, alpha) {
  */
 function collabDrawEdgeLabel(ctx, label, mx, my, color, scale, alpha) {
     const fs = Math.max(9, 11 * scale);
-    ctx.font = '700 ' + fs.toFixed(1) + 'px Inter, sans-serif';
+    ctx.font = '700 ' + fs.toFixed(1) + 'px "Archivo", system-ui, sans-serif';
     const tw = ctx.measureText(label).width;
     const padX = 7 * scale, h = 19 * scale;
     ctx.globalAlpha = alpha;

@@ -267,7 +267,7 @@ ${section.items.map((pub) => renderItem(pub, scholar)).join('\n')}
   <meta name="description" content="${escapeHtml(description)}" />
   <meta name="author" content="Uman Khalid" />
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
-  <meta name="theme-color" content="#2c4fa8" />
+  <meta name="theme-color" content="#f2f4f6" />
   <link rel="canonical" href="${PUBLICATIONS_URL}" />
   <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/meta/favicon-32.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="../assets/images/meta/apple-touch-icon.png" />
@@ -287,50 +287,83 @@ ${section.items.map((pub) => renderItem(pub, scholar)).join('\n')}
   <script type="application/ld+json">
 ${JSON.stringify(jsonLd, null, 2).replace(/<\//g, '<\\/')}
   </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap" />
+  <script>
+    try {
+      if (localStorage.getItem('preferred-theme') === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0d1830');
+      }
+    } catch (e) {}
+  </script>
   <style>
     :root {
-      --ink: #15222d; --body: #465563; --muted: #6b7a88; --link: #2c4fa8;
-      --bg: #f5f7f8; --card: #ffffff; --line: #dce3e8; --chip: #edf1f4;
+      --ink: #101b2b; --body: #3b4757; --muted: #5d6979; --link: #2148c0; --link-hover: #142f86;
+      --bg: #f2f4f6; --card: #ffffff; --line: #d3d9e0; --rule: #101b2b;
+      --signal: #e8590c; --signal-ink: #101b2b;
     }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --ink: #e8eef3; --body: #b9c5cf; --muted: #8d9aa6; --link: #8dbcdc;
-        --bg: #0f1820; --card: #16222c; --line: #2a3a47; --chip: #1d2c38;
-      }
+    [data-theme="dark"] {
+      --ink: #eaf0fa; --body: #b9c6dc; --muted: #91a2bf; --link: #8fb4ff; --link-hover: #c2d6ff;
+      --bg: #0d1830; --card: #13213d; --line: #2a3d63; --rule: #9db9ec;
+      --signal: #ff8a3d; --signal-ink: #0d1830;
     }
     * { box-sizing: border-box; }
+    ::selection { background: var(--signal); color: var(--signal-ink); }
     body {
       margin: 0; background: var(--bg); color: var(--body);
-      font: 16px/1.6 Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
+      font: 400 0.9375rem/1.6 "Archivo", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     }
-    main, header, footer { max-width: 920px; margin: 0 auto; padding: 0 16px; }
-    header { padding-top: 40px; }
-    h1, h2, h3 { color: var(--ink); font-family: "Source Serif 4", Georgia, serif; line-height: 1.3; }
-    h1 { font-size: 2rem; margin: 0 0 4px; }
-    h2 { font-size: 1.45rem; margin: 40px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
-    h3 { font-size: 1.08rem; margin: 0 0 4px; }
-    a { color: var(--link); }
+    main, header, footer { max-width: 920px; margin: 0 auto; padding: 0 20px; }
+    header { padding-top: 24px; }
+    h1, h2, h3 { color: var(--ink); line-height: 1.2; }
+    h1 {
+      margin: 40px 0 8px; font-size: clamp(1.6rem, 1.2vw + 1.2rem, 2.1rem);
+      font-stretch: 122%; font-weight: 800; letter-spacing: -0.01em;
+    }
+    h2 {
+      display: flex; justify-content: space-between; align-items: baseline; gap: 16px;
+      margin: 56px 0 0; padding-bottom: 12px; border-bottom: 1px solid var(--rule);
+      font-size: clamp(1.25rem, 0.5vw + 1.1rem, 1.5rem); font-stretch: 122%; font-weight: 700;
+    }
+    h3 { margin: 0 0 4px; font-size: 1.0625rem; font-weight: 650; line-height: 1.35; }
+    a { color: var(--link); text-underline-offset: 3px; }
+    a:hover { color: var(--link-hover); }
     h3 a { color: var(--ink); text-decoration: none; }
     h3 a:hover { color: var(--link); text-decoration: underline; }
-    nav a { margin-right: 14px; }
-    .role { margin: 0 0 12px; }
-    .muted, .count { color: var(--muted); font-size: 0.9em; font-weight: 400; }
-    .toc { margin: 8px 0 0; padding-left: 20px; }
-    ol { padding-left: 28px; }
-    li { margin-bottom: 14px; }
-    li::marker { color: var(--muted); font-size: 0.9em; }
-    article { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
-    article p { margin: 2px 0; }
-    .authors strong { color: var(--ink); }
-    .venue { font-style: italic; }
-    .chips { margin-top: 8px !important; display: flex; flex-wrap: wrap; gap: 6px; }
-    .chip {
-      font-size: 0.78rem; font-weight: 600; padding: 2px 8px; border-radius: 6px;
-      background: var(--chip); border: 1px solid var(--line); color: var(--body); text-decoration: none;
+    nav {
+      display: flex; flex-wrap: wrap; gap: 4px 24px; padding-bottom: 16px;
+      border-bottom: 1px solid var(--line);
     }
-    a.chip:hover { border-color: var(--link); }
-    .chip-if, .chip-scholar { color: var(--link); }
-    footer { padding: 32px 16px 48px; color: var(--muted); font-size: 0.9rem; }
+    nav a { color: var(--body); font-weight: 500; text-decoration: none; }
+    nav a:hover { color: var(--ink); text-decoration: underline; }
+    nav a:first-child { color: var(--ink); font-stretch: 122%; font-weight: 800; }
+    .role { margin: 0 0 12px; }
+    .muted, .count { color: var(--muted); font-size: 0.8125rem; font-stretch: 80%; font-weight: 500; }
+    .toc {
+      margin: 20px 0 0; padding: 0; list-style: none;
+      border-top: 1px solid var(--rule);
+    }
+    .toc li { margin: 0; padding: 8px 0; border-bottom: 1px solid var(--line); }
+    ol { margin: 0; padding-left: 2.25rem; }
+    li { margin: 0; padding: 16px 0; border-bottom: 1px solid var(--line); }
+    li::marker { color: var(--muted); font-size: 0.8125rem; font-stretch: 80%; }
+    article p { margin: 2px 0; }
+    .authors strong { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+    .venue { font-style: italic; }
+    .chips { margin-top: 10px !important; display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      padding: 1px 7px; border: 1px solid var(--line); border-radius: 2px;
+      color: var(--body); font-size: 0.8125rem; font-stretch: 80%; font-weight: 500; text-decoration: none;
+    }
+    a.chip:hover { border-color: var(--rule); color: var(--ink); }
+    .chip-if { border-color: var(--rule); color: var(--ink); font-weight: 700; }
+    .chip-scholar { color: var(--link); }
+    footer {
+      margin-top: 56px; padding: 24px 20px 48px; border-top: 1px solid var(--line);
+      color: var(--muted); font-size: 0.8125rem;
+    }
   </style>
 </head>
 <body>
