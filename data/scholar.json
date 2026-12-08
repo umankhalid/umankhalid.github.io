@@ -1,10 +1,10 @@
 {
-  "citations": 751,
+  "citations": 753,
   "hIndex": 17,
   "i10Index": 20,
   "scholarId": "CyVQHYEAAAAJ",
   "profileUrl": "https://scholar.google.com/citations?user=CyVQHYEAAAAJ&hl=en",
-  "updated": "2026-12-05",
+  "updated": "2026-12-08",
   "papers": [
     {
       "title": "Approximation algorithms for vehicle routing problems: A survey",
@@ -200,7 +200,7 @@
     },
     {
       "title": "Entanglement detection with artificial neural networks",
-      "citations": 63,
+      "citations": 65,
       "year": 2023,
       "url": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=3326951486057277945"
     },
