@@ -21,26 +21,26 @@ button{color:inherit;background:transparent;border:0;cursor:pointer;font:inherit
 nav button{display:flex;align-items:center;text-align:left;width:100%;gap:13px;min-height:50px;font-size:14px;font-weight:600;line-height:1.3;border-radius:var(--radius,9px);padding:10px 12px}
 nav button:hover{background:var(--bg-tertiary,#7193a525)}nav [aria-pressed=true],nav [aria-pressed=true]:hover{color:white;background:#123b50}
 nav b{font:500 12px var(--font-mono,monospace);color:var(--c2,#489b9a)}nav [aria-pressed=true] b{color:var(--qc-accent)}
-article{min-width:0;background:radial-gradient(ellipse at 52% 46%,#1c405b,#09192e 63%,#061322);color:white;border-radius:var(--radius,18px);overflow:hidden;box-shadow:0 0 0 1px #b9ddff1c,0 14px 42px #02142c22}
+article{min-width:0;background:transparent;color:var(--text-primary,inherit);overflow:hidden}
 header,footer{padding:20px 24px}header{position:relative;padding-bottom:10px}
-small{color:var(--qc-accent);letter-spacing:.16em;font:600 11px var(--font-mono,monospace);text-transform:uppercase}
+small{color:var(--accent,#2148c0);letter-spacing:.16em;font:600 11px var(--font-mono,monospace);text-transform:uppercase}
 h3{margin:6px 48px 0 0;font:600 clamp(21px,2.1vw,28px)/1.2 var(--font-sans,Georgia,serif);font-stretch:var(--semi-wide,100%)}
-header button{position:absolute;right:18px;top:20px;width:38px;height:38px;border-radius:50%;border:1px solid #ffffff50}header button:hover{background:#ffffff14}
+header button{position:absolute;right:18px;top:20px;width:38px;height:38px;border-radius:50%;border:1px solid var(--border-color,#d3d9e0)}header button:hover{background:var(--bg-tertiary,#7193a525)}
 figure{margin:0;position:relative;aspect-ratio:1.94;overflow:hidden}
 canvas,.tags,.interest-label-set{position:absolute;inset:0;width:100%;height:100%}
 .interest-label{position:absolute;font-size:12px;color:#f4fbff;white-space:nowrap;text-shadow:0 1px 3px black;background:#06142599;padding:2px 5px;border-radius:4px}
 .is-gold{color:#ffcc7a}.is-teal{color:var(--qc-accent)}
 section{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 24px 13px;min-height:66px;flex-wrap:wrap}
-strong{font-size:16px;color:#ffce87;font-weight:520}output{font:13px var(--font-mono,monospace);color:#a2eee9}
-footer{border-top:1px solid #b9ddff26;min-height:90px;font-size:14px;color:#c2d7e7}
-i{display:block;height:2px;background:var(--qc-accent);transform-origin:left}
+strong{font-size:16px;color:var(--text-primary,inherit);font-weight:600}output{font:13px var(--font-mono,monospace);color:var(--text-secondary,inherit)}
+footer{border-top:1px solid var(--border-color,#d3d9e0);min-height:90px;font-size:14px;color:var(--text-secondary,inherit)}
+i{display:block;height:2px;background:var(--accent,#2148c0);transform-origin:left}
 svg{width:110px;height:42px;vertical-align:middle} [hidden]{display:none!important}
 @media(max-width:959px){.layout{display:block}nav{display:flex;overflow:auto;gap:4px;margin-bottom:10px}nav button{min-width:190px;font-size:13px}figure{aspect-ratio:1.48}header,footer{padding:14px}header{padding-bottom:6px}section{padding:0 14px 10px}.interest-label{font-size:10px}h2{margin-bottom:12px}footer{font-size:13px}}
 footer{padding:14px 23px 19px}footer p{margin:0;min-height:63px}
 :host([external-heading]) h2{display:none}
 .stage{display:flex;margin:0 22px 12px;gap:11px}
-.stage div{flex:1;color:#9cb4c9;font:12px var(--font-sans,system-ui);border-top:2px solid #ffffff29;padding-top:6px}
-.stage .active{color:var(--qc-accent);border-color:var(--qc-accent)}
+.stage div{flex:1;color:var(--text-muted,#5d6979);font:12px var(--font-sans,system-ui);border-top:2px solid var(--border-color,#d3d9e0);padding-top:6px}
+.stage .active{color:var(--accent,#2148c0);border-color:var(--accent,#2148c0)}
 figure{will-change:opacity}section{padding-bottom:6px}
 i{height:1px} @media(max-width:959px){.stage{margin:0 14px 10px;gap:6px}.stage div{font-size:11px}footer{padding:12px 14px}footer p{min-height:88px}header h3{font-size:21px;min-height:50px}section{min-height:98px;display:grid;align-content:center;gap:3px}}
 </style><h2>Research Interests</h2><div class="layout"><nav aria-label="Research interests"></nav><article><header><small></small><h3></h3><button aria-label="Pause animation">II</button></header><figure><canvas role="img"></canvas><div class="tags"></div></figure><section><strong></strong><output aria-live="off"></output></section><div class="stage"><div>Challenge</div><div>Principle</div><div>Application</div></div><i></i><footer><p></p></footer></article></div>`
