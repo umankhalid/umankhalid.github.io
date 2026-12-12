@@ -1,31 +1,4 @@
-/**
- * Research interest models (home page)
- *
- * One WebGL model per research interest, rendered with three.js: physically
- * based materials, an environment map for reflections, and a shadowed ground.
- * Each model plays a short, looping explanation of its topic with a live
- * readout of its key quantities, driven from the SCENES table below.
- *
- * The keyword list and captions work straight away; three.js itself (the one
- * large file) is fetched only when the model is about to scroll into view.
- * Drawing stops while the model is off screen or the tab is hidden. With
- * "reduce motion" set, each model is shown as a still, representative frame.
- *
- * Quantities shown in the readouts are computed, not scripted:
- *   sensing       phase uncertainty of a squeezed spin state, xi / sqrt(N)
- *   network       Werner-state fidelity after entanglement swapping
- *   resource      concurrence, purity and CHSH value of a Werner state
- *   optimization  gradient descent on the plotted energy surface
- *   satellite     elevation of the satellite seen from each ground station
- *   rydberg       exact Schrodinger evolution of a 3 x 3 driven Rydberg array
- */
-
-const body = document.getElementById('interests-body');
-const stage = document.getElementById('interest-stage');
-const wrap = stage && stage.querySelector('.interest-canvas-wrap');
-const canvas = document.getElementById('interest-canvas');
-const labelLayer = document.getElementById('interest-labels');
-
+const topics=["Quantum Sensing & Metrology", "Quantum Communication & Networking", "Quantum Resource Characterization", "Quantum Semantic Communication", "Quantum Machine Learning", "Quantum Optimization", "Satellite-Ground Quantum Networks", "Quantum Clock Synchronization", "Neutral-atom quantum computing", "Rydberg atomic receivers"];
 const TAU = Math.PI * 2;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -47,14 +20,13 @@ function rng(seed) {
     };
 }
 
-let THREE = null;       // set once the library has loaded
+       // set once the library has loaded
 let K = null;           // drawing kit, built on THREE
 const pal = {};         // model colours for the current theme
 
 function readPalette() {
-    const dark = document.documentElement.getAttribute('data-theme') === 'dark';
-    const text = getComputedStyle(document.documentElement);
-    const token = (name, fallback) => new THREE.Color((text.getPropertyValue(name) || '').trim() || fallback);
+    const dark=true
+    const token=(_,fallback)=>new THREE.Color(fallback)
     pal.dark = dark;
     // The three hues of the colour key are the site's category tokens
     // (--c0 cobalt, --c1 ochre, --c2 green), so the legend and the models match.
@@ -63,8 +35,8 @@ function readPalette() {
     pal.teal = token('--c2', dark ? '#63cdb0' : '#1f8a70');
     pal.steel = new THREE.Color(dark ? '#9aa6c2' : '#69748c');
     pal.deep = new THREE.Color(dark ? '#16224a' : '#1b2a5c');
-    pal.ink = token('--text-primary', '#121a2b');
-    pal.card = token('--bg-secondary', '#ffffff');
+    pal.ink = token('--text-primary', '#e4f5ff');
+    pal.card = token('--bg-secondary', '#172942');
 }
 
 // --------------------------------------------------------------------------
@@ -205,7 +177,6 @@ function makeKit() {
 // --------------------------------------------------------------------------
 // Scenes
 //   note      one-paragraph summary under the model
-//   source    the paper the model is drawn from
 //   duration  seconds per cycle          view   resting camera
 //   param     optional model parameter; `auto(u)` sweeps it over the cycle
 //   still     cycle fraction shown when motion is reduced
@@ -215,131 +186,8 @@ function makeKit() {
 
 const SCENES = {};
 
-// 1. Quantum sensing: Ramsey interferometry with a spin-squeezed probe.
-SCENES.sensing = {
-    note: 'A Ramsey measurement with a collective spin of N = 20 atoms on the Bloch sphere. Squeezing reshapes the probe’s quantum uncertainty so that it is narrow along the direction in which the phase is read, which lowers the phase error Δφ below the standard quantum limit 1/√N.',
-    source: { title: 'Metrologically resourceful multipartite entanglement under quantum many-body effects', venue: 'Quantum Science and Technology, 2021', href: 'https://doi.org/10.1088/2058-9565/abd893' },
-    duration: 15, still: 0.88,
-    view: { yaw: 0.55, pitch: 0.34, dist: 7.4, target: [0, -0.1, 0], sway: 0.22 },
-    param: { value: 6 },                 // squeezing, dB
-    build(ctx) {
-        const root = ctx.root, R = 1.1, N = 20, s0 = 1 / Math.sqrt(N), phiEnd = 2.25;
-        ctx.ground(-1.42);
-
-        root.add(K.mesh(new THREE.SphereGeometry(R, 72, 48), K.glass(pal.indigo, pal.dark ? 0.14 : 0.12), false));
-        root.add(K.shadowOf(new THREE.SphereGeometry(R * 0.6, 32, 20)));
-        root.add(K.ring(R, 0.009, K.metal(pal.indigo, 0.35), false));
-        [0, Math.PI / 2].forEach((turn) => {
-            const m = K.path(K.circle(R), K.line(pal.indigo, 0.45));
-            m.rotation.order = 'YXZ';              // stand the circle up, then turn it
-            m.rotation.set(Math.PI / 2, turn, 0);
-            root.add(m);
-        });
-        [-0.52, 0.52].forEach((lat) => root.add(K.path(K.circle(R * Math.cos(lat), R * Math.sin(lat)), K.line(pal.indigo, 0.22))));
-        root.add(K.rod(0.007, K.metal(pal.steel), false).between(K.v(0, -R * 1.2, 0), K.v(0, R * 1.2, 0)));
-        root.add(K.rod(0.005, K.metal(pal.steel), false).between(K.v(0, 0, 0), K.v(R, 0, 0)));
-        root.add(K.sphere(0.03, K.metal(pal.steel)).translateX(R));
-
-        // Collective spin vector
-        const arrow = new THREE.Group();
-        const shaft = K.mesh(new THREE.CylinderGeometry(0.02, 0.02, R - 0.14, 16), K.metal(pal.ink, 0.35));
-        shaft.position.y = (R - 0.14) / 2;
-        const head = K.mesh(new THREE.ConeGeometry(0.055, 0.15, 24), K.metal(pal.ink, 0.35));
-        head.position.y = R - 0.075;
-        arrow.add(shaft, head);
-        root.add(arrow, K.sphere(0.045, K.metal(pal.ink, 0.3)));
-
-        // Uncertainty patch on the sphere, and a cloud of measurement shots
-        const ringN = 56;
-        const patchPos = new Float32Array((ringN + 2) * 3);
-        const patchGeo = new THREE.BufferGeometry();
-        patchGeo.setAttribute('position', new THREE.BufferAttribute(patchPos, 3));
-        const fan = [];
-        for (let i = 1; i <= ringN; i++) fan.push(0, i, i + 1);
-        patchGeo.setIndex(fan);
-        const patch = new THREE.Mesh(patchGeo, K.soft(pal.gold, 0.5));
-        patch.frustumCulled = false;
-        root.add(patch);
-
-        const random = rng(11), shots = [];
-        for (let i = 0; i < 70; i++) {
-            const m = Math.sqrt(-2 * Math.log(1 - random() * 0.999)), a = TAU * random();
-            shots.push([m * Math.cos(a), m * Math.sin(a)]);
-        }
-        const cloud = new THREE.InstancedMesh(new THREE.SphereGeometry(0.017, 10, 8), K.lit(pal.gold, 0.7), shots.length);
-        cloud.frustumCulled = false;
-        root.add(cloud);
-
-        const arc = K.band(R * 0.36, R * 0.43, K.soft(pal.gold, 0.95));
-        const wedge = K.band(0, R, K.soft(pal.gold, 0.26));
-        arc.position.y = 0.004;
-        wedge.position.y = 0.002;
-        root.add(arc, wedge);
-
-        const lUp = ctx.label('|↑↑…↑⟩'), lDown = ctx.label('|↓↓…↓⟩');
-        lUp.pos.set(0, R * 1.32, 0);
-        lDown.pos.set(0, -R * 1.32, 0);
-        const lPhi = ctx.label('φ', 'gold'), lErr = ctx.label('Δφ', 'gold');
-
-        const n = new THREE.Vector3(), ePhi = new THREE.Vector3(), e1 = new THREE.Vector3(), e2 = new THREE.Vector3();
-        const p = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), mat = new THREE.Matrix4();
-        const state = { phi: 0, err: s0, gain: 0 };
-
-        return {
-            update(u, t, cycle, dB) {
-                const xi = Math.pow(10, -dB / 20);
-                const back = 1 - smooth(0.955, 1, u);
-                const k = smooth(0.18, 0.4, u) * back;
-                const phi = phiEnd * smooth(0.42, 0.82, u) * back;
-                const minor = s0 * lerp(1, xi, k), major = s0 * lerp(1, 1 / xi, k);
-                const tilt = (1 - k) * 0.7;
-
-                n.set(Math.cos(phi), 0, -Math.sin(phi));
-                ePhi.set(-Math.sin(phi), 0, -Math.cos(phi));
-                e1.copy(ePhi).multiplyScalar(Math.cos(tilt)).addScaledVector(UP, Math.sin(tilt));
-                e2.copy(ePhi).multiplyScalar(-Math.sin(tilt)).addScaledVector(UP, Math.cos(tilt));
-                arrow.quaternion.setFromUnitVectors(UP, n);
-
-                const onSphere = (x, y, lift) => p.copy(n).addScaledVector(e1, x * minor).addScaledVector(e2, y * major).normalize().multiplyScalar(R * lift);
-                onSphere(0, 0, 1.006).toArray(patchPos, 0);
-                for (let i = 0; i <= ringN; i++) {
-                    const a = (i / ringN) * TAU;
-                    onSphere(Math.cos(a) * 1.5, Math.sin(a) * 1.5, 1.006).toArray(patchPos, (i + 1) * 3);
-                }
-                patchGeo.attributes.position.needsUpdate = true;
-                shots.forEach((s, i) => {
-                    mat.setPosition(onSphere(s[0], s[1], 1.012));
-                    cloud.setMatrixAt(i, mat);
-                });
-                cloud.instanceMatrix.needsUpdate = true;
-
-                arc.visible = phi > 0.02;
-                arc.set(0, phi);
-                wedge.visible = u > 0.42 && back > 0.5;
-                wedge.set(phi - minor, phi + minor);
-                lPhi.show = arc.visible ? 1 : 0;
-                lPhi.pos.set(Math.cos(phi / 2) * R * 0.56, 0, -Math.sin(phi / 2) * R * 0.56);
-                lErr.show = wedge.visible ? 1 : 0;
-                lErr.pos.copy(n).multiplyScalar(R * 1.2).y += 0.14;
-
-                state.phi = phi;
-                state.err = minor;
-                state.gain = -20 * Math.log10(minor / s0);
-            },
-            readout: () => [
-                ['φ', `${state.phi.toFixed(2)} rad`],
-                ['Δφ', `${state.err.toFixed(3)} rad`, 'gold'],
-                ['SQL 1/√N', `${s0.toFixed(3)} rad`],
-                ['gain', `${state.gain.toFixed(1)} dB`]
-            ]
-        };
-    }
-};
-
-// 2. Quantum networking: entanglement distribution and swapping at a repeater.
+SCENES.sensing = {}
 SCENES.network = {
-    note: 'A quantum repeater link. Entangled photon pairs are shared over two short fibres and held in quantum memories; a Bell-state measurement at the middle node then joins them into one long-distance entangled pair. The fidelities are those of Werner states with F = 0.95 on each link.',
-    source: { title: 'Quantum network engineering in the NISQ age: Principles, missions, and challenges', venue: 'IEEE Network, 2024', href: 'https://doi.org/10.1109/mnet.2023.3328892' },
     duration: 13, still: 0.86,
     view: { yaw: 0.12, pitch: 0.3, dist: 7.6, target: [0, 0, 0], sway: 0.3 },
     build(ctx) {
@@ -427,7 +275,7 @@ SCENES.network = {
                 });
 
                 K.fade(arc, end);
-                runner.visible = end > 0.5;
+                runner.visible = false;
                 runner.position.copy(arc.userData.curve.getPoint(0.5 + 0.48 * Math.sin(t * 1.6)));
             },
             readout: () => [
@@ -441,8 +289,6 @@ SCENES.network = {
 
 // 3. Quantum resources: tomography of a two-qubit Werner state.
 SCENES.resource = {
-    note: 'The density matrix of a two-qubit Werner state, ρ = p |Φ⁺⟩⟨Φ⁺| + (1 − p) I/4, drawn the way state tomography reports it. One parameter, p, carries the state through three distinct quantum resources: discord for any p > 0, entanglement above p = 1/3, and Bell nonlocality above p = 1/√2.',
-    source: { title: 'Entanglement detection with artificial neural networks', venue: 'Scientific Reports, 2023', href: 'https://doi.org/10.1038/s41598-023-28745-3' },
     duration: 18, still: 0.27,
     view: { yaw: 0.62, pitch: 0.5, dist: 7.6, target: [0, -0.1, 0], sway: 0.25 },
     param: { value: 0.5, auto: (u) => 0.5 - 0.5 * Math.cos(TAU * u) },     // mixing p, swept over the cycle
@@ -510,17 +356,11 @@ SCENES.resource = {
 
 // 4. Quantum semantic communication: send the meaning, not every sample.
 SCENES.semantic = {
-    note: 'Semantic communication sends what a message means for the task, not every sample of it. Here a 144-value source is distilled to features carried by three qubits over an entanglement-assisted channel, and the receiver rebuilds a coarser picture that keeps the shape that mattered.',
-    source: { title: 'Quantum semantic communications for Metaverse: Principles and challenges', venue: 'IEEE Wireless Communications, 2023', href: 'https://doi.org/10.1109/mwc.002.2200613' },
-    duration: 15, still: 0.93,
+    duration: 15, still: 0.945,
     view: { yaw: 0, pitch: 0.2, dist: 7.3, target: [0, 0.05, 0], sway: 0.24 },
     build(ctx) {
         const root = ctx.root, random = rng(5);
         ctx.ground(-0.95);
-        const intensity = (x, y) => {
-            const r = Math.hypot(x, y);
-            return clamp(Math.exp(-Math.pow((r - 0.62) / 0.15, 2)) + Math.exp(-Math.pow(r / 0.2, 2)), 0, 1);
-        };
         const dim = pal.deep.clone().lerp(pal.steel, 0.25), tone = new THREE.Color(), mat = new THREE.Matrix4();
         const tileColor = (v) => tone.copy(dim).lerp(pal.teal, v);
 
@@ -549,11 +389,10 @@ SCENES.semantic = {
             return { tiles, cells };
         };
         const src = panel(-1.7, 0.42, 12, 0.082), dst = panel(1.7, -0.42, 6, 0.164);
-        src.cells.forEach((c, k) => { c.v = intensity(((k % 12) - 5.5) / 5.5, (Math.floor(k / 12) - 5.5) / 5.5); });
-        dst.cells.forEach((c, k) => {
-            const j = k % 6, i = Math.floor(k / 6);
-            c.v = (src.cells[i * 2 * 12 + j * 2].v + src.cells[i * 2 * 12 + j * 2 + 1].v + src.cells[(i * 2 + 1) * 12 + j * 2].v + src.cells[(i * 2 + 1) * 12 + j * 2 + 1].v) / 4;
-        });
+        src.cells.forEach((c,k)=>c.v=observation[k])
+        dst.cells.forEach((c,k)=>c.v=decodedFlood[k])
+        ctx.label('Flood extent').pos.set(-1.74,.83,0)
+        ctx.label('Decoded mask','teal').pos.set(1.74,.83,0)
         const salient = src.cells.slice().sort((a, b) => b.v - a.v).slice(0, 36);
 
         // Encoder and decoder horns, channel, carrier qubits
@@ -602,7 +441,7 @@ SCENES.semantic = {
 
         return {
             update(u, t) {
-                const reset = 1 - smooth(0.96, 1, u);
+                const reset = 1;
                 // Source lights up row by row
                 const scan = smooth(0, 0.2, u) * 13;
                 src.cells.forEach((c, k) => src.tiles.setColorAt(k, tileColor(c.v * clamp(scan - c.row, 0, 1))));
@@ -646,20 +485,24 @@ SCENES.semantic = {
 
 // 5. Quantum machine learning: one training iteration of a hybrid model.
 SCENES.learning = {
-    note: 'One training iteration of a hybrid quantum-classical model. A parameterised circuit acts on four entangled qubits, its measurement outcomes feed a small classical network, and the gradient of the loss returns to update the gate angles. The loss falls from one epoch to the next as the angles settle.',
-    source: { title: 'Quantum Machine Learning: Towards Hybrid Quantum-Classical Vision Models', venue: 'Mathematics, 2025', href: 'https://doi.org/10.3390/math13162645' },
-    duration: 12, still: 0.45,
-    view: { yaw: -0.22, pitch: 0.2, dist: 7.8, target: [0, -0.22, 0], sway: 0.22 },
+    duration: 12, still: 0.50,
+    view: { yaw: -.07, pitch: .12, dist: 8.15, target: [-.43, -.13, 0], sway: .09 },
     build(ctx) {
         const root = ctx.root, random = rng(31);
         ctx.ground(-1.5);
+        const chip=K.mesh(new THREE.PlaneGeometry(1.18,.77),new THREE.MeshBasicMaterial({toneMapped:false}),false)
+        chip.position.set(-2.48,0,.09)
+        root.add(chip)
+        const border=new THREE.LineSegments(new THREE.EdgesGeometry(chip.geometry),K.line(pal.teal))
+        border.position.copy(chip.position);root.add(border)
+        const caption=ctx.label('Ship crop','gold');caption.pos.set(-2.48,.65,0)
         const wires = [0.54, 0.18, -0.18, -0.54], x0 = -1.75, x1 = 0.35, gx = [-1.25, -0.35];
         const steel = K.metal(pal.steel, 0.35);
 
         const dials = [];
         const meters = [];
         wires.forEach((y, i) => {
-            root.add(K.rod(0.008, steel).between(K.v(x0, y, 0), K.v(x1, y, 0)));
+            root.add(K.rod(.008,steel).between(K.v(-1.9,0,.07),K.v(x0,y,0)),K.rod(0.008,steel).between(K.v(x0,y,0),K.v(x1,y,0)));
             gx.forEach((x) => {
                 const box = K.mesh(new THREE.BoxGeometry(0.21, 0.21, 0.21), K.glass(pal.indigo, 0.34), false);
                 box.position.set(x, y, 0);
@@ -717,8 +560,8 @@ SCENES.learning = {
         root.add(loop, grad, ...pulses, ...signals);
 
         ctx.label('data').pos.set(x0 - 0.12, 0.84, 0);
-        ctx.label('quantum circuit U(θ)').pos.set(-0.75, 0.9, 0);
-        ctx.label('classical network').pos.set(1.32, 0.78, 0);
+        const qc=ctx.label('Quantum circuit');qc.pos.set(-.69,.89,0);
+        const nn=ctx.label('Classifier');nn.pos.set(1.32,.83,0);
         ctx.label('θ ← θ − η∇L', 'teal').pos.set(0, -1.44, 0.52);
 
         const angle = (d, epoch) => d.to + (d.from - d.to) * Math.exp(-epoch / 2.5);
@@ -727,12 +570,20 @@ SCENES.learning = {
         return {
             update(u, t, cycle) {
                 const epoch = cycle % 10;
+                if(!chip.material.map&&app?.crop){chip.material.map=app.crop.texture;chip.material.needsUpdate=true}
+                const progress=smooth(.01,.24,u)
+                chip.scale.setScalar(lerp(3.82,1,progress))
+                chip.position.set(lerp(-.43,-2.48,progress),0,lerp(.49,.09,progress))
+                border.position.copy(chip.position);border.scale.copy(chip.scale)
+                ctx.root.children.forEach(o=>{if(o!==chip&&o!==border&&!o.isLight)o.visible=progress>.83})
+                qc.show=nn.show=caption.show=progress>.83?1:0
+                u=clamp((u-.24)/.76,0,1)
                 const learn = smooth(0.86, 0.99, u);
                 dials.forEach((d) => { d.dial.rotation.x = lerp(angle(d, epoch), angle(d, epoch + 1), learn); });
 
                 const a = smooth(0, 0.24, u), b = smooth(0.26, 0.5, u);
                 pulses.forEach((p, i) => {
-                    p.visible = u < 0.52;
+                    p.visible = progress>.83&&u < 0.52;
                     p.position.set(u < 0.25 ? lerp(x0, gx[0], a) : lerp(gx[0], x1, b), wires[i], 0);
                 });
                 controls.forEach((c) => { c.material.emissiveIntensity = 0.3 + 2.2 * Math.exp(-Math.pow((u - 0.33) / 0.05, 2)); });
@@ -766,8 +617,6 @@ SCENES.learning = {
 
 // 6. Quantum optimisation: a variational algorithm on an energy landscape.
 SCENES.optimization = {
-    note: 'A variational quantum algorithm at work. The surface is the energy ⟨H(θ)⟩ as a function of two circuit parameters; the ball follows a real gradient descent across it. The first run is caught by a local minimum, and a restart from a new initial point reaches the ground-state energy E₀.',
-    source: { title: 'Quantum Computing for Intelligent Transportation Systems: VQE-Based Traffic Routing and EV Charging Scheduling', venue: 'Mathematics, 2025', href: 'https://doi.org/10.3390/math13172761' },
     duration: 16, still: 0.86,
     view: { yaw: 0.65, pitch: 0.62, dist: 8, target: [0, -0.35, 0], sway: 0.3 },
     build(ctx) {
@@ -785,7 +634,7 @@ SCENES.optimization = {
             if (e < low) { low = e; best = [pos.getX(i), pos.getZ(i)]; }
             if (e > high) high = e;
         }
-        const top = pal.indigo.clone().lerp(pal.card, 0.62), c = new THREE.Color();
+        const top = pal.teal.clone().lerp(pal.card, 0.38), c = new THREE.Color();
         for (let i = 0; i < pos.count; i++) {
             const k = (pos.getY(i) - low) / (high - low);
             c.copy(pal.deep).lerp(pal.indigo, smooth(0, 0.55, k)).lerp(top, smooth(0.45, 1, k)).toArray(colors, i * 3);
@@ -883,8 +732,6 @@ SCENES.optimization = {
 
 // 7. Satellite-ground networks: a dual-downlink pass over two ground stations.
 SCENES.satellite = {
-    note: 'A satellite carrying an entangled-photon source passes over two ground stations. While both see it above the horizon it sends one photon of each pair to each station, leaving the two distant stations entangled: the basis of an integrated satellite-ground quantum sensing network. Altitude is exaggerated for clarity.',
-    source: { title: 'Integrated satellite-ground variational quantum sensing networks', venue: 'IEEE Communications Magazine, 2024', href: 'https://doi.org/10.1109/mcom.005.2300844' },
     duration: 16, still: 0.55,
     view: { yaw: 0, pitch: 0.42, dist: 8.6, target: [0, 0.05, 0], sway: 0.2 },
     build(ctx) {
@@ -1013,8 +860,6 @@ SCENES.satellite = {
 
 // 8. Clock synchronisation with time-correlated photon pairs.
 SCENES.clock = {
-    note: 'Three remote clocks drift away from true time (the pale hand). A central source shares entangled photons whose arrival times are tightly correlated, so comparing the recorded timestamps reveals each clock’s offset Δt to picosecond precision, and each node corrects itself. Offsets shown are illustrative.',
-    source: { title: 'Quantum Clock Synchronization Networks: A Survey', venue: 'IEEE Communications Surveys & Tutorials, 2026', href: 'https://doi.org/10.1109/comst.2026.3694353' },
     duration: 15, still: 0.5,
     view: { yaw: 0, pitch: 0.2, dist: 8.2, target: [0, -0.15, 0], sway: 0.28 },
     build(ctx) {
@@ -1111,250 +956,6 @@ SCENES.clock = {
     }
 };
 
-// 9. Neutral atoms: exact dynamics of a driven 3 x 3 Rydberg array.
-SCENES.rydberg = {
-    note: 'Nine atoms held in optical tweezers and driven toward a Rydberg state. The excitation probabilities are an exact solution of the Schrödinger equation for this array as the laser detuning Δ is swept through resonance. Rydberg blockade forbids neighbouring excitations, so the atoms settle into an alternating, crystal-like order: the many-body dynamics behind neutral-atom processors and Rydberg reservoirs.',
-    source: { title: 'Quantum Reservoir Learning with Rydberg Lattice', venue: 'KICS Summer Conference, 2025', href: '#publications' },
-    duration: 16, still: 0.92,
-    view: { yaw: 0.5, pitch: 0.55, dist: 6.7, target: [0, -0.1, 0], sway: 0.3 },
-    build(ctx) {
-        const root = ctx.root, gap = 0.62, n = 9, dim = 1 << n;
-        const V1 = 6, total = 16, dt = 0.02;
-        ctx.ground(-1.0);
-
-        // ---- Exact evolution under H = (Omega/2) sum X - Delta sum n + sum V n n
-        const xy = [];
-        for (let i = 0; i < n; i++) xy.push([i % 3, Math.floor(i / 3)]);
-        const pop = new Float64Array(dim), inter = new Float64Array(dim);
-        for (let s = 0; s < dim; s++) {
-            for (let i = 0; i < n; i++) {
-                if (!(s >> i & 1)) continue;
-                pop[s]++;
-                for (let j = i + 1; j < n; j++) {
-                    if (s >> j & 1) inter[s] += V1 / Math.pow(Math.hypot(xy[i][0] - xy[j][0], xy[i][1] - xy[j][1]), 6);
-                }
-            }
-        }
-        const omegaAt = (tau) => smooth(0, 0.1 * total, tau) * (1 - smooth(0.9 * total, total, tau));
-        const deltaAt = (tau) => -3 + 5.2 * clamp((tau / total - 0.1) / 0.8, 0, 1);
-        const re = new Float64Array(dim), im = new Float64Array(dim);
-        re[0] = 1;
-        const buf = () => [new Float64Array(dim), new Float64Array(dim)];
-        const k1 = buf(), k2 = buf(), k3 = buf(), k4 = buf(), work = buf();
-        // d(psi)/dt = -i H psi
-        const slope = (ar, ai, tau, out) => {
-            const half = omegaAt(tau) / 2, delta = deltaAt(tau);
-            for (let s = 0; s < dim; s++) {
-                const diag = inter[s] - delta * pop[s];
-                let hr = diag * ar[s], hi = diag * ai[s];
-                for (let i = 0; i < n; i++) {
-                    const f = s ^ (1 << i);
-                    hr += half * ar[f];
-                    hi += half * ai[f];
-                }
-                out[0][s] = hi;
-                out[1][s] = -hr;
-            }
-        };
-        const stepTo = (k, scale) => {
-            for (let s = 0; s < dim; s++) {
-                work[0][s] = re[s] + k[0][s] * scale;
-                work[1][s] = im[s] + k[1][s] * scale;
-            }
-        };
-        const frames = [];
-        const record = () => {
-            const occ = new Float32Array(n);
-            for (let s = 0; s < dim; s++) {
-                const w = re[s] * re[s] + im[s] * im[s];
-                for (let i = 0; i < n; i++) if (s >> i & 1) occ[i] += w;
-            }
-            frames.push(occ);
-        };
-        const count = Math.round(total / dt);
-        for (let k = 0; k < count; k++) {
-            if (k % 4 === 0) record();
-            const tau = k * dt;
-            slope(re, im, tau, k1);
-            stepTo(k1, dt / 2);
-            slope(work[0], work[1], tau + dt / 2, k2);
-            stepTo(k2, dt / 2);
-            slope(work[0], work[1], tau + dt / 2, k3);
-            stepTo(k3, dt);
-            slope(work[0], work[1], tau + dt, k4);
-            for (let s = 0; s < dim; s++) {
-                re[s] += (dt / 6) * (k1[0][s] + 2 * k2[0][s] + 2 * k3[0][s] + k4[0][s]);
-                im[s] += (dt / 6) * (k1[1][s] + 2 * k2[1][s] + 2 * k3[1][s] + k4[1][s]);
-            }
-        }
-        record();
-
-        // ---- The array
-        const blockade = gap * Math.pow(V1, 1 / 6);
-        const beam = K.soft(pal.indigo, pal.dark ? 0.16 : 0.13);
-        const atoms = xy.map((q, i) => {
-            const at = K.v((q[0] - 1) * gap, 0, (q[1] - 1) * gap);
-            [1, -1].forEach((s) => {
-                const cone = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.78, 28, 1, true), beam);
-                cone.position.set(at.x, s * 0.39, at.z);
-                if (s > 0) cone.rotation.x = Math.PI;
-                root.add(cone);
-            });
-            const ball = K.sphere(0.058, K.gloss(pal.indigo, 0.25));
-            ball.material.emissive = pal.gold.clone();
-            ball.position.copy(at);
-            const halo = K.glow(pal.gold, 0.62, 0);
-            halo.position.copy(at);
-            const disc = new THREE.Mesh(new THREE.CircleGeometry(blockade, 64), K.soft(pal.gold, 0.14));
-            disc.rotation.x = -Math.PI / 2;
-            disc.position.copy(at).y -= 0.005 + i * 0.0004;
-            const edge = K.path(K.circle(blockade), K.line(pal.gold, 0.8));
-            edge.position.copy(at);
-            root.add(ball, halo, disc, edge);
-            return { at, ball, halo, disc, edge, sub: (q[0] + q[1]) % 2 === 0 };
-        });
-        const lR = ctx.label('|r⟩', 'gold'), lG = ctx.label('|g⟩');
-        lR.pos.copy(atoms[6].at).y += 0.3;
-        lG.pos.copy(atoms[1].at).y += 0.2;
-        ctx.label('optical tweezers').pos.set(atoms[2].at.x + 0.1, 0.92, atoms[2].at.z);
-        const lB = ctx.label('blockade radius', 'gold');
-        lB.pos.set(atoms[6].at.x - blockade * 0.75, 0, atoms[6].at.z + blockade * 0.75);
-        const state = { delta: -3, sum: 0, order: 0, omega: 0 };
-
-        return {
-            update(u, t) {
-                const s = clamp((u - 0.12) / 0.74, 0, 1), tau = s * total;
-                const x = s * (frames.length - 1), k = Math.min(frames.length - 2, Math.floor(x)), f = x - k;
-                const reset = 1 - smooth(0.96, 1, u);
-                let sum = 0, even = 0, odd = 0;
-                atoms.forEach((a, i) => {
-                    const occ = lerp(frames[k][i], frames[k + 1][i], f) * reset;
-                    sum += occ;
-                    if (a.sub) even += occ / 5; else odd += occ / 4;
-                    a.ball.position.y = 0.015 * Math.sin(t * 1.4 + i);
-                    a.ball.scale.setScalar(1 + 0.7 * occ);
-                    a.ball.material.color.copy(pal.indigo).lerp(pal.gold, occ);
-                    a.ball.material.emissiveIntensity = 1.3 * occ;
-                    a.halo.material.opacity = 0.8 * occ;
-                    a.disc.visible = a.edge.visible = occ > 0.04;
-                    a.disc.scale.setScalar(Math.sqrt(occ));
-                    a.edge.scale.setScalar(Math.sqrt(occ));
-                    a.disc.material.opacity = 0.14 * occ;
-                });
-                lR.show = lerp(frames[k][6], frames[k + 1][6], f) * reset > 0.5 ? 1 : 0;
-                lB.show = lR.show;
-                state.delta = deltaAt(tau);
-                state.omega = u < 0.12 ? 0 : omegaAt(tau);
-                state.sum = sum;
-                state.order = even - odd;
-            },
-            readout: () => [
-                ['Ω', state.omega.toFixed(2)],
-                ['Δ/Ω', `${state.delta >= 0 ? '+' : '−'}${Math.abs(state.delta).toFixed(2)}`],
-                ['excitations', state.sum.toFixed(2), 'gold'],
-                ['staggered order', state.order.toFixed(2), state.order > 0.4 ? 'gold' : '']
-            ]
-        };
-    }
-};
-
-// --------------------------------------------------------------------------
-// Player: keyword list and caption. Works before three.js loads.
-// --------------------------------------------------------------------------
-
-function main() {
-    const tabs = Array.from(body.querySelectorAll('.interest-item'));
-    const el = (id) => document.getElementById(id);
-    const ui = {
-        caption: el('interest-caption'), title: el('interest-caption-title'), count: el('interest-caption-count'),
-        desc: el('interest-caption-desc'), note: el('interest-caption-note'), source: el('interest-caption-source'),
-        readout: el('interest-readout')
-    };
-
-    const player = { key: null, def: null, time: 0, clock: 0, paused: false, value: 0 };
-    const engine = { ready: false, failed: false, loading: false, renderer: null, camera: null, env: null, built: new Map(), inst: null };
-    const orbit = { yaw: 0, pitch: 0 };
-    let frame = 0, last = 0, onScreen = false, ticks = 0;
-
-    // ---- Caption ---------------------------------------------------------
-
-    function fillCaption(tab, def) {
-        const text = (selector) => tab.querySelector(selector).textContent.trim();
-        ui.title.textContent = text('.interest-name');
-        ui.count.textContent = `${String(tabs.indexOf(tab) + 1).padStart(2, '0')} / ${String(tabs.length).padStart(2, '0')}`;
-        ui.desc.textContent = text('.interest-desc');
-        ui.note.textContent = def.note;
-        const link = document.createElement('a');
-        link.href = def.source.href;
-        link.textContent = def.source.title;
-        if (/^https?:/.test(def.source.href)) {
-            link.target = '_blank';
-            link.rel = 'noopener';
-        }
-        ui.source.replaceChildren('Drawn from ', link, `, ${def.source.venue}.`);
-        ui.readout.replaceChildren();
-    }
-
-    function select(tab, instant) {
-        const key = tab.dataset.interest, def = SCENES[key];
-        if (!def || key === player.key) return;
-        tabs.forEach((other) => {
-            const on = other === tab;
-            other.setAttribute('aria-selected', on ? 'true' : 'false');
-            other.tabIndex = on ? 0 : -1;
-        });
-        stage.setAttribute('aria-labelledby', tab.id);
-        canvas.setAttribute('aria-label', `3D model: ${tab.querySelector('.interest-name').textContent.trim()}`);
-
-        const swap = () => {
-            player.key = key;
-            player.def = def;
-            player.time = reduceMotion.matches ? def.still * def.duration : 0;
-            player.paused = reduceMotion.matches;
-            player.value = def.param ? def.param.value : 0;
-            orbit.yaw = orbit.pitch = 0;
-            fillCaption(tab, def);
-            if (engine.ready) activate();
-            stage.classList.remove('is-switching');
-            wake();
-        };
-        if (instant || reduceMotion.matches) swap();
-        else {
-            stage.classList.add('is-switching');
-            clearTimeout(select.timer);
-            select.timer = setTimeout(swap, 190);
-        }
-
-        const list = tab.parentElement;
-        if (list.scrollWidth > list.clientWidth) {
-            list.scrollTo({ left: tab.offsetLeft - (list.clientWidth - tab.offsetWidth) / 2, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
-        }
-    }
-
-    let hoverTimer = 0;
-    tabs.forEach((tab, index) => {
-        tab.addEventListener('click', () => select(tab));
-        tab.addEventListener('focus', () => select(tab));
-        // A short dwell, so sweeping the pointer across the list does not flicker
-        tab.addEventListener('pointerenter', (event) => {
-            if (event.pointerType !== 'mouse') return;
-            clearTimeout(hoverTimer);
-            hoverTimer = setTimeout(() => select(tab), 110);
-        });
-        tab.addEventListener('pointerleave', () => clearTimeout(hoverTimer));
-        tab.addEventListener('keydown', (event) => {
-            const move = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key];
-            let next = null;
-            if (move) next = tabs[(index + move + tabs.length) % tabs.length];
-            else if (event.key === 'Home') next = tabs[0];
-            else if (event.key === 'End') next = tabs[tabs.length - 1];
-            if (!next) return;
-            event.preventDefault();
-            next.focus();
-        });
-    });
-    // ---- Engine ---------------------------------------------------------
-
     function makeEnvironment() {
         const scene = new THREE.Scene();
         scene.background = new THREE.Color(pal.dark ? '#0b1226' : '#dfe6f6');
@@ -1381,7 +982,7 @@ function main() {
         const key = new THREE.DirectionalLight('#fff6e8', pal.dark ? 2.2 : 2.6);
         key.position.set(2.6, 5.2, 3.2);
         key.castShadow = true;
-        key.shadow.mapSize.set(2048, 2048);
+        key.shadow.mapSize.set(1024, 1024);
         key.shadow.camera.left = key.shadow.camera.bottom = -3.2;
         key.shadow.camera.right = key.shadow.camera.top = 3.2;
         key.shadow.camera.near = 0.5;
@@ -1393,6 +994,8 @@ function main() {
         rim.position.set(-3.5, 2, -3);
         root.add(key, rim);
 
+        const edge = new THREE.DirectionalLight(0x46edec,1.65);
+        edge.position.set(3,1,-4);root.add(edge);
         const layer = document.createElement('div');
         layer.className = 'interest-label-set';
         labelLayer.append(layer);
@@ -1401,231 +1004,44 @@ function main() {
             root,
             /** Shadow-catching floor at height y. */
             ground(y) {
-                const floor = new THREE.Mesh(new THREE.PlaneGeometry(16, 16), new THREE.ShadowMaterial({ opacity: pal.dark ? 0.5 : 0.22 }));
+                const floor = new THREE.Mesh(new THREE.PlaneGeometry(16, 16), new THREE.ShadowMaterial({ opacity: pal.dark ? 0.19 : 0.22 }));
                 floor.rotation.x = -Math.PI / 2;
                 floor.position.y = y;
                 floor.receiveShadow = true;
+                if(def===SCENES.satellite)return;
                 root.add(floor);
+                const grid=new THREE.GridHelper(8,32,0x5896bb,0x5896bb);
+                grid.material.transparent=true; grid.material.opacity=.085;
+                grid.position.y=y-.012;root.add(grid);
+                for(let radius of [2.27,2.31]){
+                    const base=K.ring(radius,.004,K.soft(0x6eb7e1,.19),false);
+                    base.position.y=y; root.add(base);
+                }
             },
             /** HTML label pinned to a point of the model; set .pos and .show. */
             label(text, tone) {
                 const span = document.createElement('span');
                 span.className = 'interest-label' + (tone ? ` is-${tone}` : '');
                 span.textContent = text;
-                layer.append(span);
+                if (!['source','reconstruction','data','threshold p = 1/3','shared entanglement','entangled-photon source','θ ← θ − η∇L'].includes(text)) layer.append(span);
                 const l = { el: span, pos: new THREE.Vector3(), show: 1, shown: -1 };
                 labels.push(l);
                 return l;
             }
         };
         const inst = def.build(ctx);
+        // A sparse background in world space keeps parallax subtle during the camera move.
+        const random = rng(870), dots = [];
+        for(let i=0; i<(def===SCENES.satellite?1900:350); i++){
+            const radius=6+random()*4, theta=random()*TAU;
+            dots.push(K.v(radius*Math.cos(theta), (random()-.72)*15, radius*Math.sin(theta)));
+        }
+        const stars = new THREE.Points(new THREE.BufferGeometry().setFromPoints(dots),
+            new THREE.PointsMaterial({size:.019,transparent:true,opacity:def===SCENES.satellite?.6:.19,color:0xb1e2ff,depthWrite:false}));
+        root.add(stars);
         inst.root = root;
         inst.labels = labels;
         inst.layer = layer;
         return inst;
     }
 
-    function activate() {
-        if (engine.inst) engine.inst.layer.hidden = true;
-        let inst = engine.built.get(player.key);
-        if (!inst) {
-            inst = buildScene(player.def);
-            engine.built.set(player.key, inst);
-        }
-        inst.layer.hidden = false;
-        engine.inst = inst;
-        ticks = 0;
-    }
-
-    function disposeAll() {
-        engine.built.forEach((inst) => {
-            inst.root.traverse((o) => {
-                if (o.geometry) o.geometry.dispose();
-                if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => m.dispose());
-            });
-            inst.layer.remove();
-        });
-        engine.built.clear();
-        engine.inst = null;
-    }
-
-    function resize() {
-        if (!engine.ready) return;
-        const box = wrap.getBoundingClientRect();
-        if (!box.width || !box.height) return;
-        engine.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-        engine.renderer.setSize(box.width, box.height, false);
-        engine.camera.aspect = box.width / box.height;
-        engine.camera.updateProjectionMatrix();
-        engine.size = box;
-        draw(0);
-    }
-
-    const projected = { x: 0, y: 0 };
-    function draw(dt) {
-        const inst = engine.inst, def = player.def;
-        if (!inst || !engine.size) return;
-        if (!player.paused) {
-            player.time += dt;
-            player.clock += dt;
-        }
-        const u = (player.time % def.duration) / def.duration;
-        if (def.param && def.param.auto) player.value = def.param.auto(u);
-
-        // Camera: resting view, a slow sway, and whatever the visitor dragged
-        const view = def.view, cam = engine.camera;
-        const yaw = view.yaw + orbit.yaw + (view.sway || 0) * Math.sin(player.clock * 0.25);
-        const pitch = clamp(view.pitch + orbit.pitch, -0.2, 1.45);
-        const dist = view.dist * Math.max(1, 1.22 / cam.aspect);
-        cam.position.set(view.target[0] + dist * Math.sin(yaw) * Math.cos(pitch), view.target[1] + dist * Math.sin(pitch), view.target[2] + dist * Math.cos(yaw) * Math.cos(pitch));
-        cam.lookAt(view.target[0], view.target[1], view.target[2]);
-        cam.updateMatrixWorld();
-
-        inst.update(u, player.clock, Math.floor(player.time / def.duration), player.value, cam);
-        engine.renderer.render(inst.root, cam);
-
-        const w = engine.size.width, h = engine.size.height;
-        inst.labels.forEach((l) => {
-            l.el.style.opacity = l.show;
-            if (!l.show) return;
-            const v = l.pos.clone().project(cam);
-            l.el.style.transform = `translate(-50%, -50%) translate(${((v.x + 1) / 2 * w).toFixed(1)}px, ${((1 - v.y) / 2 * h).toFixed(1)}px)`;
-        });
-
-        if (ticks++ % 6 === 0 || player.paused) {
-            const rows = inst.readout();
-            if (ui.readout.children.length !== rows.length) {
-                ui.readout.replaceChildren(...rows.map(() => {
-                    const chip = document.createElement('span');
-                    chip.className = 'interest-chip';
-                    chip.append(document.createElement('i'), document.createElement('b'));
-                    return chip;
-                }));
-            }
-            rows.forEach((row, i) => {
-                const chip = ui.readout.children[i];
-                chip.firstChild.textContent = row[0];
-                chip.lastChild.textContent = row[1];
-                chip.dataset.tone = row[2] || '';
-            });
-        }
-    }
-
-    function shouldRun() {
-        return engine.ready && onScreen && !document.hidden && !player.paused;
-    }
-
-    function tick(now) {
-        frame = 0;
-        const dt = Math.min((now - last) / 1000, 0.05);
-        last = now;
-        draw(dt);
-        if (shouldRun()) frame = requestAnimationFrame(tick);
-    }
-
-    /** Start the loop if it may run; otherwise paint a single frame. */
-    function wake() {
-        if (frame || !engine.ready) return;
-        if (shouldRun()) {
-            last = performance.now();
-            frame = requestAnimationFrame(tick);
-        } else {
-            draw(0);
-        }
-    }
-
-    async function loadEngine() {
-        if (engine.loading || engine.ready || engine.failed) return;
-        engine.loading = true;
-        try {
-            THREE = await import('../vendor/three.module.min.js');
-            engine.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
-        } catch (error) {
-            engine.failed = true;
-            stage.classList.add('is-unavailable');
-            stage.classList.remove('is-loading');
-            return;
-        }
-        const r = engine.renderer;
-        r.setClearColor(0x000000, 0);
-        r.shadowMap.enabled = true;
-        r.shadowMap.type = THREE.PCFSoftShadowMap;
-        r.toneMapping = THREE.ACESFilmicToneMapping;
-        r.toneMappingExposure = 1;
-        engine.camera = new THREE.PerspectiveCamera(30, 1.28, 0.1, 60);
-        readPalette();
-        K = makeKit();
-        engine.env = makeEnvironment();
-        engine.ready = true;
-        activate();
-        resize();
-        stage.classList.remove('is-loading');
-        wake();
-    }
-
-    // ---- Drag to rotate -------------------------------------------------
-
-    let dragging = false, dragX = 0, dragY = 0;
-    canvas.addEventListener('pointerdown', (event) => {
-        dragging = true;
-        dragX = event.clientX;
-        dragY = event.clientY;
-        canvas.classList.add('is-dragging');
-        canvas.setPointerCapture(event.pointerId);
-    });
-    canvas.addEventListener('pointermove', (event) => {
-        if (!dragging) return;
-        orbit.yaw -= (event.clientX - dragX) * 0.008;
-        orbit.pitch += (event.clientY - dragY) * 0.006;
-        dragX = event.clientX;
-        dragY = event.clientY;
-        wake();
-    });
-    const endDrag = () => {
-        dragging = false;
-        canvas.classList.remove('is-dragging');
-    };
-    canvas.addEventListener('pointerup', endDrag);
-    canvas.addEventListener('pointercancel', endDrag);
-    canvas.addEventListener('keydown', (event) => {
-        const turn = { ArrowLeft: [-0.12, 0], ArrowRight: [0.12, 0], ArrowUp: [0, 0.1], ArrowDown: [0, -0.1] }[event.key];
-        if (!turn) return;
-        event.preventDefault();
-        orbit.yaw += turn[0];
-        orbit.pitch += turn[1];
-        wake();
-    });
-
-    // ---- Set-up ---------------------------------------------------------
-
-    body.classList.add('is-ready');
-    stage.classList.add('is-loading');
-    select(tabs.find((tab) => tab.getAttribute('aria-selected') === 'true') || tabs[0], true);
-
-    if ('ResizeObserver' in window) new ResizeObserver(resize).observe(wrap);
-    else window.addEventListener('resize', resize);
-
-    // The library is fetched when the model is about to come into view
-    new IntersectionObserver((entries) => {
-        if (entries.some((e) => e.isIntersecting)) loadEngine();
-    }, { rootMargin: '700px' }).observe(wrap);
-    new IntersectionObserver((entries) => {
-        onScreen = entries[entries.length - 1].isIntersecting;
-        wake();
-    }, { rootMargin: '60px' }).observe(wrap);
-
-    document.addEventListener('visibilitychange', wake);
-    new MutationObserver(() => {
-        if (!engine.ready) return;
-        // Materials are built from the theme's colours: rebuild for the new theme
-        disposeAll();
-        readPalette();
-        K = makeKit();
-        engine.env.dispose();
-        engine.env = makeEnvironment();
-        activate();
-        wake();
-    }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-}
-
-if (body && stage && wrap && canvas && labelLayer) main();

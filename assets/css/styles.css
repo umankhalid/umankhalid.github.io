@@ -394,7 +394,6 @@ a:hover {
 .doi-link,
 .chip,
 .collab-row-count,
-.interest-index,
 .stat-number,
 .scholar-stat-value {
   font-stretch: var(--cond);
@@ -1063,7 +1062,7 @@ a:hover {
 }
 
 /* ==========================================================================
-   8. Home: research interests (schedule list beside the 3D model)
+   8. Home: research interests (animated scenes)
    ========================================================================== */
 
 .interests-head {
@@ -1085,298 +1084,36 @@ a:hover {
   text-align: left;
 }
 
-.interests-body {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: 48px;
-  align-items: start;
-}
-
-.interest-list {
-  display: flex;
-  flex-direction: column;
-  border-top: 1px solid var(--border-strong);
-}
-
-.interest-item {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas:
-    "name index"
-    "desc desc";
-  column-gap: 16px;
-  padding: 11px 12px;
-  border: 0;
-  border-bottom: 1px solid var(--border-color);
-  border-radius: 0;
-  background: none;
-  text-align: left;
-  transition: background-color var(--t-fast);
-}
-
-.interest-item:hover {
-  background: var(--bg-secondary);
-}
-
-.interest-index {
-  grid-area: index;
-  align-self: baseline;
-  font-size: var(--text-sm);
-  font-weight: 500;
-  color: var(--text-muted);
-}
-
-.interest-name {
-  grid-area: name;
-  font-size: var(--text-base);
-  font-weight: 600;
-  line-height: 1.35;
-  color: var(--text-primary);
-}
-
-.interest-desc {
-  grid-area: desc;
-  display: none;
-  margin-top: 4px;
-  font-size: var(--text-sm);
-  line-height: 1.5;
-  color: var(--text-secondary);
-}
-
-.interest-item[aria-selected="true"] {
-  background: var(--bg-secondary);
-  padding-top: 14px;
-  padding-bottom: 14px;
-}
-
-.interest-item[aria-selected="true"] .interest-name {
-  font-weight: 700;
-}
-
-.interest-item[aria-selected="true"] .interest-desc {
-  display: block;
-}
-
-/* The model sits on the paper, with no frame of its own */
-.interest-stage {
-  position: sticky;
-  top: calc(var(--header-height) + 16px);
-}
-
-.interest-canvas-wrap {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 1 / 0.78;
-  max-height: calc(100vh - var(--header-height) - 250px);
-  min-height: 300px;
-  transition: opacity 0.18s ease-out;
-}
-
-.interest-canvas {
-  position: relative;
-  display: block;
-  width: 100%;
-  height: 100%;
-  cursor: grab;
-  touch-action: pan-y;
-}
-
-.interest-canvas.is-dragging {
-  cursor: grabbing;
-}
-
-.interest-stage.is-switching .interest-canvas-wrap,
-.interest-stage.is-switching .interest-caption {
-  opacity: 0;
-}
-
-/* Labels pinned to points of the model, placed every frame by the script */
-.interest-labels {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.interest-label-set[hidden] {
-  display: none;
-}
-
-.interest-label {
-  position: absolute;
-  top: 0;
-  left: 0;
-  font-size: var(--text-xs);
-  font-stretch: var(--cond);
-  font-weight: 500;
-  white-space: nowrap;
-  color: var(--text-muted);
-  text-shadow: 0 0 3px var(--bg-primary), 0 0 8px var(--bg-primary);
-  transition: opacity 0.2s ease;
-  will-change: transform;
-}
-
-.interest-label.is-gold {
-  color: var(--c1);
-}
-
-.interest-label.is-teal {
-  color: var(--c2);
-}
-
-/* Live quantities of the model, top-left of the stage */
-.interest-readout {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  pointer-events: none;
-}
-
-.interest-chip {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 8px;
-  padding: 3px 9px;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius);
-  background: var(--bg-secondary);
-  font-size: var(--text-xs);
-  font-stretch: var(--cond);
-  line-height: 1.5;
-  white-space: nowrap;
-}
-
-.interest-chip i {
-  font-style: normal;
-  color: var(--text-muted);
-}
-
-.interest-chip b {
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  color: var(--text-primary);
-}
-
-.interest-chip[data-tone="gold"] b {
-  color: var(--c1);
-}
-
-.interest-chip[data-tone="teal"] b {
-  color: var(--c2);
-}
-
-.interest-status {
-  position: absolute;
-  inset: 0;
-  display: none;
-  place-items: center;
-  padding: 0 12%;
-  font-size: var(--text-sm);
-  text-align: center;
-  color: var(--text-muted);
-}
-
-.interest-stage.is-loading .interest-status--loading,
-.interest-stage.is-unavailable .interest-status--unavailable {
-  display: grid;
-}
-
-.interest-caption {
-  padding-top: 14px;
-  border-top: 1px solid var(--border-color);
-  transition: opacity 0.18s ease-out;
-}
-
-.interest-caption-kicker {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  margin-bottom: 6px;
-  font-size: var(--text-sm);
-  font-stretch: var(--semi-wide);
-  font-weight: 600;
-  color: var(--text-primary);
-  text-align: left;
-}
-
-.interest-caption-kicker span:last-child {
-  font-stretch: var(--cond);
-  font-weight: 500;
-  color: var(--text-muted);
-}
-
-/* The keyword summary lives in the list on wide screens and moves into the
-   caption when the list folds into a strip. */
-.interest-caption-desc {
-  display: none;
-  font-weight: 600;
-  color: var(--text-primary);
-  margin-bottom: 6px;
-}
-
-.interest-caption-note {
-  font-size: var(--text-base);
-  line-height: 1.6;
-  margin-bottom: 6px;
-}
-
-.interest-caption-source {
-  font-size: var(--text-sm);
-  color: var(--text-muted);
-  margin-bottom: 10px;
-}
-
-.interest-caption-source a {
-  font-style: italic;
-}
-
-.interest-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 18px;
+/*
+ * The animated scenes live in <quantum-cinema> (assets/js/quantum-cinema.js),
+ * which styles itself inside a shadow root from the tokens above. This list
+ * shows only when JavaScript is off.
+ */
+.interests-fallback {
+  margin: 0;
+  padding: 0;
   list-style: none;
-  font-size: var(--text-xs);
-  font-stretch: var(--semi-wide);
+  border-top: 1px solid var(--border-strong);
+  counter-reset: interest;
+}
+
+.interests-fallback li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 11px 12px;
+  border-bottom: 1px solid var(--border-color);
   font-weight: 600;
+  color: var(--text-primary);
+  counter-increment: interest;
+}
+
+.interests-fallback li::after {
+  content: counter(interest, decimal-leading-zero);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  font-stretch: var(--cond);
   color: var(--text-muted);
-}
-
-.interest-legend li {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-}
-
-.interest-legend li::before {
-  content: "";
-  width: 8px;
-  height: 8px;
-  background: var(--c0);
-}
-
-.interest-legend .is-gold::before {
-  background: var(--c1);
-}
-
-.interest-legend .is-teal::before {
-  background: var(--c2);
-}
-
-/* Without JavaScript there is no model: the keywords run full width */
-.interests-body:not(.is-ready) {
-  grid-template-columns: 1fr;
-}
-
-.interests-body:not(.is-ready) .interest-stage {
-  display: none;
-}
-
-.interests-body:not(.is-ready) .interest-desc {
-  display: block;
 }
 
 /* ==========================================================================
@@ -4436,7 +4173,6 @@ a.role-unit {
 
 /* < 960px: side-by-side blocks stack; sidebars become scrolling strips */
 @media (max-width: 959px) {
-  .interests-body,
   .highlights-grid,
   .pub-stats-strip,
   .software-container,
@@ -4451,68 +4187,6 @@ a.role-unit {
 
   .highlight-card.is-lead {
     grid-row: auto;
-  }
-
-  /* Interests: the keyword list becomes a strip above the model */
-  .interests-body.is-ready {
-    gap: 16px;
-  }
-
-  .interests-body.is-ready .interest-list {
-    flex-direction: row;
-    margin: 0 calc(var(--gutter) * -1);
-    padding: 0 var(--gutter);
-    border-top: 0;
-    border-bottom: 1px solid var(--border-color);
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-
-  .interests-body.is-ready .interest-list::-webkit-scrollbar {
-    display: none;
-  }
-
-  .interests-body.is-ready .interest-item {
-    position: relative;
-    display: block;
-    flex: 0 0 auto;
-    padding: 10px 12px;
-    border-bottom: 0;
-    background: none;
-  }
-
-  .interests-body.is-ready .interest-index,
-  .interests-body.is-ready .interest-desc {
-    display: none;
-  }
-
-  .interests-body.is-ready .interest-name {
-    font-size: var(--text-sm);
-    white-space: nowrap;
-  }
-
-  .interests-body.is-ready .interest-item[aria-selected="true"]::after {
-    content: "";
-    position: absolute;
-    right: 12px;
-    bottom: -1px;
-    left: 12px;
-    height: 3px;
-    background: var(--signal);
-  }
-
-  .interest-stage {
-    position: static;
-  }
-
-  .interest-canvas-wrap {
-    aspect-ratio: 1 / 0.9;
-    max-height: none;
-    min-height: 0;
-  }
-
-  .interest-caption-desc {
-    display: block;
   }
 
   /* Research themes: a scrolling strip with an orange underline */
@@ -4911,7 +4585,7 @@ a.role-unit {
   .news-toggle-all,
   .publications-sidebar,
   .tools-nav-container,
-  .interest-stage {
+  .interests {
     display: none !important;
   }
 

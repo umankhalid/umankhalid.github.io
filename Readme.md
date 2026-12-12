@@ -39,12 +39,14 @@ almost all content is read from JSON files under `data/`.
 |-- sitemap.xml             # Sitemap (lastmod values maintained by the generator)
 |-- scripts/update-scholar.mjs
 |-- scripts/build-seo-pages.mjs
+|-- tools/quantum-cinema/    # Source and build for assets/js/quantum-cinema.js
 |-- .github/workflows/update-scholar.yml
 `-- assets/
     |-- css/styles.css
     |-- js/script.js
-    |-- js/interests3d.js   # 3D models for the home-page research interests
-    |-- vendor/             # three.js (MIT), used by interests3d.js
+    |-- js/quantum-cinema.js  # Home-page research interest animations (built bundle, includes three.js)
+    |-- js/THREE-LICENSE.txt  # three.js MIT licence for the bundle above
+    |-- vendor/             # three.js (MIT) ES module; no longer loaded by the home page
     |-- images/profile/     # Portrait
     |-- images/meta/        # Favicon
     `-- logos/organizations/
@@ -70,14 +72,29 @@ almost all content is read from JSON files under `data/`.
 
 ### Research interest models
 
-Each research interest on the home page has its own WebGL model, rendered by
-`assets/js/interests3d.js` with three.js (`assets/vendor/three.module.min.js`,
-fetched only when the models are about to scroll into view). The keywords are
-the `.interest-item` buttons in `index.html`; a button's `data-interest` names
-its entry in `SCENES` in that script. A `SCENES` entry holds the summary
-(`note`), the paper it is drawn from (`source`), and `build()`, which creates
-the model and returns its per-frame `update()` and live `readout()`. To add an interest, add a button
-and a matching `SCENES` entry.
+The Research Interests section of the home page is one `<quantum-cinema>`
+element (QuantumCinema V3) with the `external-heading` attribute, so the section
+heading stays in `index.html`. `assets/js/quantum-cinema.js` (loaded with
+`defer` after `script.js`) fills it with ten topic buttons and one 20-second
+scene in three stages: challenge, principle and application. It has a
+pause/play button and no other controls. The bundle includes three.js (licence
+in `assets/js/THREE-LICENSE.txt`) and a still image per topic, shown when WebGL
+is unavailable. With JavaScript off, the plain list inside the element is shown.
+
+The editable source is in `tools/quantum-cinema/` (see its `README.md` for the
+scientific notes): `src/scenes.js` (topic names, shared rendering, principle
+scenes), `src/optics.js` (anonymous sensing, neutral atoms, RF bench),
+`src/applications.js` (application scenes), `src/stories.js` (captions and
+discrete calculations), `src/player.js` (playback, layout and styles) and
+`posters/` (fallback stills). Do not edit the minified bundle; change the
+source, then rebuild and copy:
+
+```sh
+cd tools/quantum-cinema
+npm install
+npm run build
+cp quantum-cinema.js THREE-LICENSE.txt ../../assets/js/
+```
 
 ### Page background
 

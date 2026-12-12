@@ -454,193 +454,34 @@
           </section>
 
           <!--
-            Row 2: research interest keywords left, one 3D model per keyword
-            right. The models are rendered by assets/js/interests3d.js (three.js,
-            loaded on demand), which also fills the readout and caption;
-            without JavaScript the keywords run full width.
+            Row 2: research interests. <quantum-cinema> is filled by
+            assets/js/quantum-cinema.js (built from tools/quantum-cinema/): ten
+            topic buttons beside one 20-second scene in three stages (challenge,
+            principle, application). The list inside the
+            element is shown only when JavaScript is off; once the component
+            starts, its shadow root replaces it. The heading stays here, in the
+            page, so the section keeps its anchor and aria-labelledby target.
           -->
           <section class="interests" aria-labelledby="interests-title">
             <div class="interests-head">
               <h2 class="section-title" id="interests-title">Research Interests</h2>
-              <p class="interests-hint">
-                Select a topic to play its model. Drag the model to rotate it.
-              </p>
+              <p class="interests-hint">Select a topic to play its animation.</p>
             </div>
 
-            <div class="interests-body" id="interests-body">
-              <div
-                class="interest-list"
-                role="tablist"
-                aria-labelledby="interests-title"
-                aria-orientation="vertical"
-              >
-                <button
-                  type="button"
-                  class="interest-item"
-                  role="tab"
-                  id="interest-tab-sensing"
-                  data-interest="sensing"
-                  aria-controls="interest-stage"
-                  aria-selected="true"
-                  tabindex="0"
-                >
-                  <span class="interest-index" aria-hidden="true">01</span>
-                  <span class="interest-name">Quantum Sensing &amp; Metrology</span>
-                  <span class="interest-desc">Precision sensing with entangled and correlated quantum probes</span>
-                </button>
-                <button
-                  type="button"
-                  class="interest-item"
-                  role="tab"
-                  id="interest-tab-network"
-                  data-interest="network"
-                  aria-controls="interest-stage"
-                  aria-selected="false"
-                  tabindex="-1"
-                >
-                  <span class="interest-index" aria-hidden="true">02</span>
-                  <span class="interest-name">Quantum Communication &amp; Networking</span>
-                  <span class="interest-desc">Anonymous, counterfactual, and full-duplex protocols for the quantum Internet</span>
-                </button>
-                <button
-                  type="button"
-                  class="interest-item"
-                  role="tab"
-                  id="interest-tab-resource"
-                  data-interest="resource"
-                  aria-controls="interest-stage"
-                  aria-selected="false"
-                  tabindex="-1"
-                >
-                  <span class="interest-index" aria-hidden="true">03</span>
-                  <span class="interest-name">Quantum Resource Characterization</span>
-                  <span class="interest-desc">Certifying and quantifying coherence, discord, and entanglement</span>
-                </button>
-                <button
-                  type="button"
-                  class="interest-item"
-                  role="tab"
-                  id="interest-tab-semantic"
-                  data-interest="semantic"
-                  aria-controls="interest-stage"
-                  aria-selected="false"
-                  tabindex="-1"
-                >
-                  <span class="interest-index" aria-hidden="true">04</span>
-                  <span class="interest-name">Quantum Semantic Communication</span>
-                  <span class="interest-desc">Task-oriented, privacy-preserving communication with quantum resources</span>
-                </button>
-                <button
-                  type="button"
-                  class="interest-item"
-                  role="tab"
-                  id="interest-tab-learning"
-                  data-interest="learning"
-                  aria-controls="interest-stage"
-                  aria-selected="false"
-                  tabindex="-1"
-                >
-                  <span class="interest-index" aria-hidden="true">05</span>
-                  <span class="interest-name">Quantum Machine Learning</span>
-                  <span class="interest-desc">Hybrid quantum-classical models for vision, ISAC, and remote sensing</span>
-                </button>
-                <button
-                  type="button"
-                  class="interest-item"
-                  role="tab"
-                  id="interest-tab-optimization"
-                  data-interest="optimization"
-                  aria-controls="interest-stage"
-                  aria-selected="false"
-                  tabindex="-1"
-                >
-                  <span class="interest-index" aria-hidden="true">06</span>
-                  <span class="interest-name">Quantum Optimization</span>
-                  <span class="interest-desc">Variational algorithms for routing, scheduling, and network design</span>
-                </button>
-                <button
-                  type="button"
-                  class="interest-item"
-                  role="tab"
-                  id="interest-tab-satellite"
-                  data-interest="satellite"
-                  aria-controls="interest-stage"
-                  aria-selected="false"
-                  tabindex="-1"
-                >
-                  <span class="interest-index" aria-hidden="true">07</span>
-                  <span class="interest-name">Satellite-Ground Quantum Networks</span>
-                  <span class="interest-desc">Integrated terrestrial and non-terrestrial quantum sensing for 6G</span>
-                </button>
-                <button
-                  type="button"
-                  class="interest-item"
-                  role="tab"
-                  id="interest-tab-clock"
-                  data-interest="clock"
-                  aria-controls="interest-stage"
-                  aria-selected="false"
-                  tabindex="-1"
-                >
-                  <span class="interest-index" aria-hidden="true">08</span>
-                  <span class="interest-name">Quantum Clock Synchronization</span>
-                  <span class="interest-desc">Distributing time across networks with quantum resources</span>
-                </button>
-                <button
-                  type="button"
-                  class="interest-item"
-                  role="tab"
-                  id="interest-tab-rydberg"
-                  data-interest="rydberg"
-                  aria-controls="interest-stage"
-                  aria-selected="false"
-                  tabindex="-1"
-                >
-                  <span class="interest-index" aria-hidden="true">09</span>
-                  <span class="interest-name">Neutral-Atom &amp; Rydberg Platforms</span>
-                  <span class="interest-desc">Rydberg-reservoir quantum computing and Rydberg atomic receivers</span>
-                </button>
-              </div>
-
-              <div
-                class="interest-stage"
-                id="interest-stage"
-                role="tabpanel"
-                aria-labelledby="interest-tab-sensing"
-              >
-                <div class="interest-canvas-wrap">
-                  <canvas
-                    class="interest-canvas"
-                    id="interest-canvas"
-                    role="img"
-                    tabindex="0"
-                    aria-describedby="interest-caption-note"
-                  ></canvas>
-                  <div class="interest-labels" id="interest-labels" aria-hidden="true"></div>
-                  <div class="interest-readout" id="interest-readout" aria-hidden="true"></div>
-                  <p class="interest-status interest-status--loading">Loading model&hellip;</p>
-                  <p class="interest-status interest-status--unavailable">
-                    The 3D models need WebGL, which is not available in this
-                    browser. The steps below still describe each one.
-                  </p>
-                </div>
-
-                <div class="interest-caption" id="interest-caption">
-                  <p class="interest-caption-kicker">
-                    <span id="interest-caption-title"></span>
-                    <span id="interest-caption-count"></span>
-                  </p>
-                  <p class="interest-caption-desc" id="interest-caption-desc"></p>
-                  <p class="interest-caption-note" id="interest-caption-note"></p>
-                  <p class="interest-caption-source" id="interest-caption-source"></p>
-                  <ul class="interest-legend" aria-label="Colour key">
-                    <li class="is-gold">Quantum states and photons</li>
-                    <li class="is-teal">Classical signals and results</li>
-                    <li class="is-indigo">Apparatus</li>
-                  </ul>
-                </div>
-              </div>
-            </div>
+            <quantum-cinema external-heading>
+              <ol class="interests-fallback">
+                <li>Quantum Sensing &amp; Metrology</li>
+                <li>Quantum Communication &amp; Networking</li>
+                <li>Quantum Resource Characterization</li>
+                <li>Quantum Semantic Communication</li>
+                <li>Quantum Machine Learning</li>
+                <li>Quantum Optimization</li>
+                <li>Satellite-Ground Quantum Networks</li>
+                <li>Quantum Clock Synchronization</li>
+                <li>Neutral-atom quantum computing</li>
+                <li>Rydberg atomic receivers</li>
+              </ol>
+            </quantum-cinema>
           </section>
 
           <!-- Highlights: the four latest entries of data/news.json -->
@@ -1465,7 +1306,7 @@
 
     <!-- Custom JavaScript -->
     <script src="assets/js/script.js"></script>
-    <script type="module" src="assets/js/interests3d.js"></script>
+    <script defer src="assets/js/quantum-cinema.js"></script>
 
   </body>
 </html>

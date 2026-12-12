@@ -1,0 +1,5 @@
+node_modules/
+# Build outputs: the served copy is assets/js/quantum-cinema.js; the preview page stays local
+quantum-cinema.js
+QuantumCinemaV3.html
+Preview.html
