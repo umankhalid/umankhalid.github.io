@@ -1,10 +1,10 @@
 {
-  "citations": 754,
+  "citations": 757,
   "hIndex": 17,
   "i10Index": 20,
   "scholarId": "CyVQHYEAAAAJ",
   "profileUrl": "https://scholar.google.com/citations?user=CyVQHYEAAAAJ&hl=en",
-  "updated": "2026-12-12",
+  "updated": "2026-12-15",
   "papers": [
     {
       "title": "Approximation algorithms for vehicle routing problems: A survey",
@@ -37,7 +37,7 @@
       "url": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=5611827180140707810"
     },
     {
-      "title": "Quantum-accelerated electric vehicle charging scheduling with graph coloring",
+      "title": "Quantum-Accelerated Electric Vehicle Charging Scheduling with Graph Coloring",
       "citations": 0,
       "year": 2026,
       "url": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=CyVQHYEAAAAJ&citation_for_view=CyVQHYEAAAAJ:J_g5lzvAfSwC"
@@ -128,7 +128,7 @@
     },
     {
       "title": "Quantum machine learning: Towards hybrid quantum-classical vision models",
-      "citations": 29,
+      "citations": 30,
       "year": 2025,
       "url": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=4296691730343744966"
     },
@@ -212,7 +212,7 @@
     },
     {
       "title": "Quantum network engineering in the NISQ age: Principles, missions, and challenges",
-      "citations": 46,
+      "citations": 47,
       "year": 2023,
       "url": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=14094563009143954507"
     },
@@ -224,7 +224,7 @@
     },
     {
       "title": "Quantum semantic communications for metaverse: Principles and challenges",
-      "citations": 89,
+      "citations": 90,
       "year": 2023,
       "url": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=3045837014817825038"
     },
