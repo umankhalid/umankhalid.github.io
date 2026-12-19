@@ -4,7 +4,7 @@
 
 Ph.D., Electronics and Information Convergence Engineering, Kyung Hee University (2023), advised by Prof. Hyundong Shin. B.E., Electronics Engineering, Ghulam Ishaq Khan Institute of Engineering and Technology, Pakistan (2015).
 
-Google Scholar (2026-12-15): 757 citations, h-index 17, i10-index 20.
+Google Scholar (2026-12-19): 758 citations, h-index 17, i10-index 20.
 
 ## Pages
 
@@ -56,7 +56,7 @@ Google Scholar (2026-12-15): 757 citations, h-index 17, i10-index 20.
 - Quantum-Based Beamforming Optimization for Transmit Power Minimization in MISO Networks: I. Hameed, U. Khalid, M. H. Rahman, M. Abrar Shakil Sejan, H. Shin, H.-K. Song. IEEE International Symposium on Personal, Indoor and Mobile Radio Communications (PIMRC), Istanbul, Türkiye, Sep. 2025, 2025, cited by 1.
 - Anonymous quantum group communication in quantum linear networks: A. Khan, U. Khalid, Y. H. Kim, T. Q. Duong, H. Shin. International Conference on Industrial Networks and Intelligent Systems (INISCOM), Da Nang, Vietnam, Feb. 2025, 2025, cited by 1.
 - Artificial neural networks for quantum sensing: Metrologically resourceful state detection: U. Khalid, T. Q. Duong, H. Shin. International Conference on Quantum Communications, Networking, and Computing (QCNC), Kanazawa, Japan, Jul. 2024, 2024, cited by 5.
-- Optimal task scheduling in 6G networks: A variational quantum computing approach: U. Khalid, J. ur Rehman, A. Farooq, F. Zaman, H. Shin. International Conference on Industrial Networks and Intelligent Systems (INISCOM), Da Nang, Vietnam, Feb. 2024, 2024, cited by 2.
+- Optimal task scheduling in 6G networks: A variational quantum computing approach: U. Khalid, J. ur Rehman, A. Farooq, F. Zaman, H. Shin. International Conference on Industrial Networks and Intelligent Systems (INISCOM), Da Nang, Vietnam, Feb. 2024, 2024, cited by 3.
 - Quantum dimension witness and assisted quantum state discrimination: U. Khalid, Y. Jeong, H. Shin. Bulletin of the American Physical Society (BAPS), Boston, MA, USA, Mar. 2019, 2019.
 
 ## Book chapters
