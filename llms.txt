@@ -4,7 +4,7 @@
 
 Ph.D., Electronics and Information Convergence Engineering, Kyung Hee University (2023), advised by Prof. Hyundong Shin. B.E., Electronics Engineering, Ghulam Ishaq Khan Institute of Engineering and Technology, Pakistan (2015).
 
-Google Scholar (2026-12-19): 758 citations, h-index 17, i10-index 20.
+Google Scholar (2026-12-20): 759 citations, h-index 17, i10-index 20.
 
 ## Pages
 
@@ -46,7 +46,7 @@ Google Scholar (2026-12-19): 758 citations, h-index 17, i10-index 20.
 - [Quantum anonymous private information retrieval for distributed networks](https://doi.org/10.1109/tcomm.2022.3168079): A. Khan, U. Khalid, J. ur Rehman, H. Shin. IEEE Transactions on Communications, 2022, cited by 36.
 - [Robust quantum state tomography method for quantum sensing](https://doi.org/10.3390/s22072669): A. Farooq, U. Khalid, J. ur Rehman, H. Shin. Sensors, vol. 22, no. 7, Art. no. 2669, 2022, cited by 20.
 - [Quantum anonymous collision detection for quantum networks](https://doi.org/10.1140/epjqt/s40507-021-00116-9): A. Khan, U. Khalid, J. ur Rehman, K. Lee, H. Shin. EPJ Quantum Technology, vol. 8, no. 1, p. 27, 2021, cited by 26.
-- [Metrologically resourceful multipartite entanglement under quantum many-body effects](https://doi.org/10.1088/2058-9565/abd893): U. Khalid, J. ur Rehman, H. Shin. Quantum Science and Technology, vol. 6, no. 2, Art. no. 025007, 2021, cited by 33.
+- [Metrologically resourceful multipartite entanglement under quantum many-body effects](https://doi.org/10.1088/2058-9565/abd893): U. Khalid, J. ur Rehman, H. Shin. Quantum Science and Technology, vol. 6, no. 2, Art. no. 025007, 2021, cited by 34.
 - [Measurement-based quantum correlations for quantum information processing](https://doi.org/10.1038/s41598-020-59220-y): U. Khalid, J. ur Rehman, H. Shin. Scientific Reports, vol. 10, Art. no. 2443, 2020, cited by 52.
 - [Measurement-based quantum correlation in mixed-state quantum metrology](https://doi.org/10.1007/s11128-018-2110-8): U. Khalid, Y. Jeong, H. Shin. Quantum Information Processing, vol. 17, no. 12, p. 343, 2018, cited by 47.
 

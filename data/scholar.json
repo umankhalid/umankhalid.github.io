@@ -1,10 +1,10 @@
 {
-  "citations": 758,
+  "citations": 759,
   "hIndex": 17,
   "i10Index": 20,
   "scholarId": "CyVQHYEAAAAJ",
   "profileUrl": "https://scholar.google.com/citations?user=CyVQHYEAAAAJ&hl=en",
-  "updated": "2026-12-19",
+  "updated": "2026-12-20",
   "papers": [
     {
       "title": "Approximation algorithms for vehicle routing problems: A survey",
@@ -284,7 +284,7 @@
     },
     {
       "title": "Metrologically resourceful multipartite entanglement under quantum many-body effects",
-      "citations": 33,
+      "citations": 34,
       "year": 2021,
       "url": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=8162672384352488082"
     },
