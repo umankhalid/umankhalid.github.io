@@ -1,10 +1,10 @@
 {
-  "citations": 759,
+  "citations": 765,
   "hIndex": 17,
   "i10Index": 20,
   "scholarId": "CyVQHYEAAAAJ",
   "profileUrl": "https://scholar.google.com/citations?user=CyVQHYEAAAAJ&hl=en",
-  "updated": "2026-12-20",
+  "updated": "2026-12-22",
   "papers": [
     {
       "title": "Approximation algorithms for vehicle routing problems: A survey",
@@ -35,6 +35,12 @@
       "citations": 1,
       "year": 2026,
       "url": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=5611827180140707810"
+    },
+    {
+      "title": "Quantum Microwave Communication: A Survey",
+      "citations": 0,
+      "year": 2026,
+      "url": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=CyVQHYEAAAAJ&citation_for_view=CyVQHYEAAAAJ:RYcK_YlVTxYC"
     },
     {
       "title": "Quantum-Accelerated Electric Vehicle Charging Scheduling with Graph Coloring",
@@ -74,7 +80,7 @@
     },
     {
       "title": "Controlled quantum semantic communication for industrial CPS networks",
-      "citations": 21,
+      "citations": 22,
       "year": 2025,
       "url": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=17304432721047223311"
     },
@@ -164,7 +170,7 @@
     },
     {
       "title": "Deep quantum-transformer networks for multimodal beam prediction in ISAC systems",
-      "citations": 75,
+      "citations": 76,
       "year": 2024,
       "url": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=382919852487303932"
     },
@@ -176,7 +182,7 @@
     },
     {
       "title": "Integrating sustainable big AI: Quantum anonymous semantic broadcast",
-      "citations": 37,
+      "citations": 38,
       "year": 2024,
       "url": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=16137405951841495887"
     },
@@ -194,7 +200,7 @@
     },
     {
       "title": "Variational anonymous quantum sensing",
-      "citations": 21,
+      "citations": 22,
       "year": 2024,
       "url": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=7638402869441597943"
     },
@@ -206,7 +212,7 @@
     },
     {
       "title": "Quantum full-duplex communication",
-      "citations": 26,
+      "citations": 27,
       "year": 2023,
       "url": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=2467546732922866062"
     },
@@ -224,7 +230,7 @@
     },
     {
       "title": "Quantum semantic communications for metaverse: Principles and challenges",
-      "citations": 90,
+      "citations": 91,
       "year": 2023,
       "url": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=3045837014817825038"
     },
