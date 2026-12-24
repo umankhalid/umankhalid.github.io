@@ -1,10 +1,10 @@
 {
-  "citations": 765,
+  "citations": 766,
   "hIndex": 17,
   "i10Index": 20,
   "scholarId": "CyVQHYEAAAAJ",
   "profileUrl": "https://scholar.google.com/citations?user=CyVQHYEAAAAJ&hl=en",
-  "updated": "2026-12-22",
+  "updated": "2026-12-24",
   "papers": [
     {
       "title": "Approximation algorithms for vehicle routing problems: A survey",
@@ -53,6 +53,12 @@
       "citations": 1,
       "year": 2026,
       "url": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=4622521486295862456"
+    },
+    {
+      "title": "Quantum-Reservoir Rydberg Atomic Receivers With Agentic Intelligence",
+      "citations": 0,
+      "year": 2026,
+      "url": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=CyVQHYEAAAAJ&citation_for_view=CyVQHYEAAAAJ:lSLTfruPkqcC"
     },
     {
       "title": "Analytical Design of an LC Double-Notch Purcell Filter for Superconducting Quantum Circuits",
@@ -122,7 +128,7 @@
     },
     {
       "title": "Quantum fusion intelligence for integrated satellite-ground remote sensing",
-      "citations": 12,
+      "citations": 13,
       "year": 2025,
       "url": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=2819258606403007717"
     },
